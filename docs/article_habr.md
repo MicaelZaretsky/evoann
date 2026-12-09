@@ -6,7 +6,7 @@
 
 В 2024–2025 годах на **SIGMOD** вышли две прорывные работы Гао и Лонга (**RaBitQ**, `arXiv:2405.12497`, и **Extended 4-bit RaBitQ**, `arXiv:2409.09913`), которые доказали, что случайный ортогональный поворот + строго несмещённый геометрический оценщик расстояния дают теоретически оптимальную точность уже на 1–4 битах на координату.
 
-Мы решили пойти ещё дальше и построили **`EvoANN v1.1`** — компактный zero-dependency C11/AVX2-движок (библиотека всего **139 КБ**, потокобезопасная, с защитой от CWE-190/476 и NaN/Inf и готовой обёрткой для Python/NumPy), где внутреннее AVX2-ядро 4-битного RaBitQ **эволюционировало в соревновании нескольких фронтирных ИИ-моделей** (`GPT-6.2-Sol`, `Gemini-4-Neon` и локальный субагент Antigravity) под жёстким контролем математических оракулов (`8/8` C-оракулов + `6/6` Python-тестов).
+Мы решили пойти ещё дальше и построили **`EvoANN v1.1`** — компактный zero-dependency C11/AVX2-движок (библиотека всего **128 КБ**, потокобезопасная, с защитой от CWE-190/476 и NaN/Inf и готовой обёрткой для Python/NumPy), где внутреннее AVX2-ядро 4-битного RaBitQ **эволюционировало в соревновании нескольких фронтирных ИИ-моделей** (`GPT-6.2-Sol`, `Gemini-4-Neon` и локальный субагент Antigravity) под жёстким контролем математических оракулов (`8/8` C-оракулов + `6/6` Python-тестов).
 
 Спойлер: на **одном потоке старого ноутбучного Intel Core i5-7300HQ (2017 год, 2.5 ГГц, 12 ГБ RAM)** финальный чемпион выдал:
 - **Реальный официальный `Fashion-MNIST 784D` (60 000 × 784D, 1 000 тестовых запросов):**
@@ -140,9 +140,9 @@
 
 ## English Launch Blurb (Show HN / Reddit r/LocalLLaMA)
 
-> **Show HN: EvoANN v1.1 – 139 KB zero-dependency C11/AVX2 RaBitQ engine (7.3× less RAM than AVX2 hnswlib, zero float32 vectors)**
+> **Show HN: EvoANN v1.1 – 128 KB zero-dependency C11/AVX2 RaBitQ engine (7.3× less RAM than AVX2 hnswlib, zero float32 vectors)**
 >
-> I built **EvoANN**, a 139 KB zero-dependency, thread-safe C11 + AVX2/FMA vector search engine (with a drop-in Python/NumPy package) implementing 1-bit `pshufb` FastScan RaBitQ and bit-plane cascaded 4-bit RaBitQ (Gao & Long, SIGMOD 2024/2025). The inner 4-bit AVX2 kernel was evolved across multiple LLMs under strict 8/8 C mathematical/corner-case oracles and a hard zero-float32 RAM cap.
+> I built **EvoANN**, a 128 KB zero-dependency, thread-safe C11 + AVX2/FMA vector search engine (with a drop-in Python/NumPy package) implementing 1-bit `pshufb` FastScan RaBitQ and bit-plane cascaded 4-bit RaBitQ (Gao & Long, SIGMOD 2024/2025). The inner 4-bit AVX2 kernel was evolved across multiple LLMs under strict 8/8 C mathematical/corner-case oracles and a hard zero-float32 RAM cap.
 >
 > On a single core of a 2017 laptop CPU (Intel i5-7300HQ, 1 thread) on official **Fashion-MNIST 784D** (60K × 784D):
 > - **Native AVX2-vs-AVX2 parity vs `nmslib/hnswlib`** (both compiled with identical `GCC 16.2 -O3 -march=native -mavx2 -mfma`, `USE_AVX` verified active): `EvoANN RaBitQ4b` hits **16,262 QPS @ 95.22%** and **10,789 QPS @ 97.02%** in **25.9 MiB total RAM** (3.09s build) — **7.3×–7.5× less RAM** and **6.1×–6.8× faster build** than `hnswlib` (`187.9–195.2 MiB`, `19–21s` build, `7,521` / `5,173 QPS` @ `98.5–99.3%`). With top-200 exact rerank, `FastScan1b` hits **3,509 QPS @ 99.66%** (`7.9 MiB` hot index, 2.92s build), matching `hnswlib M=32 efS=64`.

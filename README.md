@@ -3,9 +3,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![C11](https://img.shields.io/badge/Core-C11%20%2B%20AVX2%20128%20KB-blue.svg)](#)
 [![Verified](https://img.shields.io/badge/Verification-8%20C%20Oracles%20%2B%206%20Py%20Tests-brightgreen.svg)](#)
-[![Python](https://img.shields.io/badge/Python-pip%20install%20--e%20.-yellow.svg)](#quick-start-linux-macos--windows)
+[![Python](https://img.shields.io/badge/Python-pip%20install%20--e%20.-yellow.svg)](#quick-start)
 
-**`EvoANN v1.1`** is a **139 KB zero-dependency, 100% thread-safe C11 + AVX2/FMA vector search engine** (CWE-190/476 & NaN/Inf hardened, with a drop-in Python/NumPy package) built on **RaBitQ (Gao & Long, SIGMOD 2024)** and **Extended 4-Bit RaBitQ (SIGMOD 2025)**, whose core 4-bit kernel was **AI-evolved across multiple frontier LLMs (`GPT-6.2-Sol`, `Gemini-4-Neon`, and an Antigravity subagent)** under strict mathematical verification oracles and zero-float32 RAM caps.
+**`EvoANN v1.1`** is a **128 KB zero-dependency, 100% thread-safe C11 + AVX2/FMA vector search engine** (CWE-190/476 & NaN/Inf hardened, verified under Linux GCC 14, Clang 19, ASan/UBSan/LSan, and Windows GCC 16; with a drop-in Python/NumPy package) built on **RaBitQ (Gao & Long, SIGMOD 2024)** and **Extended 4-Bit RaBitQ (SIGMOD 2025)**, whose core 4-bit kernel was **AI-evolved across multiple frontier LLMs (`GPT-6.2-Sol`, `Gemini-4-Neon`, and an Antigravity subagent)** under strict mathematical verification oracles and zero-float32 RAM caps.
 
 On a single core of an older 2017 laptop CPU (**Intel Core i5-7300HQ, 2.5 GHz, AVX2+FMA, 12 GB RAM**):
 - **Real `Fashion-MNIST 784D` (60K vectors, 1K official test queries, ZERO float32 vectors in RAM):**
@@ -153,10 +153,12 @@ All C and Python benchmarks execute in **3 interleaved round-robin rounds** with
 
 ---
 
-## Quick Start (Linux, macOS & Windows)
+## Quick Start
+
+*(Requires an x86-64 CPU with AVX2 + FMA + POPCNT; Linux, Windows, and Intel macOS supported.)*
 
 ```bash
-# Linux / macOS (GCC/Clang with AVX2 + FMA)
+# Linux / Intel macOS (GCC or Clang)
 make all
 pip install --no-build-isolation --no-deps -e .
 python3 tests/test_evoann.py
@@ -200,14 +202,20 @@ ids, dists = index.search(query, k=10, nprobe=16)
 
 ## Reproducing Benchmarks
 
-```powershell
-# Download official ANN-Benchmarks Fashion-MNIST 784D & SIFT-1M 128D
-python scripts/fetch_datasets.py fashion_mnist sift1m
+```bash
+# 1. Download official ANN-Benchmarks Fashion-MNIST 784D & SIFT-1M 128D
+python3 scripts/fetch_datasets.py fashion_mnist sift1m
 
-# Run full interleaved thermal-clean C benchmark + Python ecosystem benchmark + plots
-.\build\evoann_final_bench.exe --data-dir data --out docs/final_bench.json
-python python/bench_python.py
-python evo/plot_results.py
+# 2. Run interleaved thermal-clean C benchmark, Python benchmarks & plots
+./build/evoann_final_bench --data-dir data --out docs/final_bench.json   # Linux/macOS (or .\build\evoann_final_bench.exe on Windows)
+python3 python/bench_python.py
+python3 evo/plot_results.py
+
+# 3. Optional: Real upstream ANN comparisons (FAISS, USearch, and native AVX2 nmslib/hnswlib)
+pip install faiss-cpu usearch
+python3 python/bench_upstream_ann.py
+# Clone https://github.com/nmslib/hnswlib headers into third_party/hnswlib/, then compile src/bench_upstream_hnswlib.cpp
+python3 scripts/plot_v11_upstream.py
 ```
 
 ## License
