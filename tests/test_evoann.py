@@ -15,8 +15,9 @@ from evoann import EvoIndex, exact_search, compute_recall  # noqa: E402
 
 
 def test_c_oracle():
-    exe = ROOT / "build" / "evoann_verify.exe"
-    assert exe.exists(), f"Missing {exe}; run build.ps1 first"
+    exe_name = "evoann_verify.exe" if sys.platform == "win32" else "evoann_verify"
+    exe = ROOT / "build" / exe_name
+    assert exe.exists(), f"Missing {exe}; run `make` (Linux/macOS) or `build.ps1` (Windows) first"
     res = subprocess.run([str(exe)], capture_output=True, text=True, check=False)
     print(res.stdout.strip())
     assert res.returncode == 0, f"C oracle failed:\n{res.stdout}\n{res.stderr}"

@@ -34,9 +34,8 @@ EVO_DIR = ROOT / "evo"
 CAND_DIR = EVO_DIR / "candidates"
 DATA_FMNIST = ROOT / "data" / "fashion_mnist.evovec"
 API_BASE = "https://api.teamorouter.com"
-GCC = Path(r"C:\Users\Mikhail\w64devkit\bin\gcc.exe")
-if not GCC.exists():
-    GCC = Path(shutil.which("gcc") or "gcc")
+_gcc_env = os.environ.get("CC") or shutil.which("gcc")
+GCC = Path(_gcc_env) if _gcc_env else (Path.home() / "w64devkit" / "bin" / "gcc.exe")
 
 CFLAGS = ["-O3", "-march=native", "-mavx2", "-mfma", "-mpopcnt", "-Wall", "-std=c11", f"-I{SRC}"]
 

@@ -1,6 +1,14 @@
 $ErrorActionPreference = "Stop"
-$gcc = "C:\Users\Mikhail\w64devkit\bin\gcc.exe"
-if (-not (Test-Path $gcc)) { $gcc = "gcc" }
+$gccCmd = Get-Command gcc -ErrorAction SilentlyContinue
+if ($env:CC) {
+    $gcc = $env:CC
+} elseif ($gccCmd) {
+    $gcc = $gccCmd.Source
+} elseif (Test-Path "$HOME\w64devkit\bin\gcc.exe") {
+    $gcc = "$HOME\w64devkit\bin\gcc.exe"
+} else {
+    throw "GCC not found in PATH or $HOME\w64devkit\bin\gcc.exe. Set `$env:CC or install w64devkit / MinGW-w64."
+}
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $buildDir = Join-Path $root "build"

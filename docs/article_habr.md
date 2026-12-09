@@ -6,7 +6,7 @@
 
 В 2024–2025 годах на **SIGMOD** вышли две прорывные работы Гао и Лонга (**RaBitQ**, `arXiv:2405.12497`, и **Extended 4-bit RaBitQ**, `arXiv:2409.09913`), которые доказали, что случайный ортогональный поворот + строго несмещённый геометрический оценщик расстояния дают теоретически оптимальную точность уже на 1–4 битах на координату.
 
-Мы решили пойти ещё дальше и построили **`EvoANN`** — компактный zero-dependency C11/AVX2-движок (библиотека всего **136.5 КБ** с готовой обёрткой для Python/NumPy), где внутреннее AVX2-ядро 4-битного RaBitQ **эволюционировало в соревновании нескольких фронтирных ИИ-моделей** (`GPT-6.2-Sol`, `Gemini-4-Neon` через TeamoRouter и локальный субагент Antigravity) под жёстким контролем математических оракулов.
+Мы решили пойти ещё дальше и построили **`EvoANN v1.1`** — компактный zero-dependency C11/AVX2-движок (библиотека всего **139 КБ**, потокобезопасная, с защитой от CWE-190/476 и NaN/Inf и готовой обёрткой для Python/NumPy), где внутреннее AVX2-ядро 4-битного RaBitQ **эволюционировало в соревновании нескольких фронтирных ИИ-моделей** (`GPT-6.2-Sol`, `Gemini-4-Neon` и локальный субагент Antigravity) под жёстким контролем математических оракулов (`8/8` C-оракулов + `6/6` Python-тестов).
 
 Спойлер: на **одном потоке старого ноутбучного Intel Core i5-7300HQ (2017 год, 2.5 ГГц, 12 ГБ RAM)** финальный чемпион выдал:
 - **Реальный официальный `Fashion-MNIST 784D` (60 000 × 784D, 1 000 тестовых запросов):**
@@ -140,16 +140,21 @@
 
 ## English Launch Blurb (Show HN / Reddit r/LocalLLaMA)
 
-> **Show HN: EvoANN – 136 KB C11/AVX2 RaBitQ (SIGMOD '24/'25) Vector Search Evolved by Multi-Model AI (21K QPS @ 95.3% Recall on 1 Laptop Core, Zero Float32 RAM)**
+> **Show HN: EvoANN v1.1 – 139 KB zero-dependency C11/AVX2 RaBitQ engine (7.3× less RAM than AVX2 hnswlib, zero float32 vectors)**
 >
-> I built **EvoANN**, a zero-dependency 136 KB C11 + AVX2/FMA vector search engine (with a drop-in Python/NumPy package) implementing 1-bit `pshufb` FastScan RaBitQ and bit-plane cascaded 4-bit RaBitQ (Gao & Long, SIGMOD 2024/2025) — and then ran a multi-model AI evolutionary tournament (`GPT-6.2-Sol`, `Gemini-4-Neon`, and an Antigravity subagent) to evolve the inner 4-bit AVX2 kernel under strict 7/7 mathematical/corner-case C oracles and a hard zero-float32 RAM cap.
+> I built **EvoANN**, a 139 KB zero-dependency, thread-safe C11 + AVX2/FMA vector search engine (with a drop-in Python/NumPy package) implementing 1-bit `pshufb` FastScan RaBitQ and bit-plane cascaded 4-bit RaBitQ (Gao & Long, SIGMOD 2024/2025). The inner 4-bit AVX2 kernel was evolved across multiple LLMs under strict 8/8 C mathematical/corner-case oracles and a hard zero-float32 RAM cap.
 >
-> All three valid AI-evolved kernels beat our hand-engineered bit-plane cascade seed (`1.75×`, `1.92×`, and `2.76×`) with **0.00% recall loss** on real official ANN-Benchmarks **Fashion-MNIST 784D** (`20,171 QPS @ 95.31%` and `11,956 QPS @ 97.14%` on a single 2017 i5-7300HQ core in **`25.9 MiB` total RAM — zero float32 vectors**), and generalized cleanly to unseen **SIFT-1M 128D** (1,000,000 real vectors) and **200K × 768D RAG** (`11,113 QPS @ 96.65%` in `79.2 MiB` = 7.4× smaller total RAM; 1M × 768D fits in `0.39 GiB`!). MIT licensed, reproducible scripts included.
+> On a single core of a 2017 laptop CPU (Intel i5-7300HQ, 1 thread) on official **Fashion-MNIST 784D** (60K × 784D):
+> - **Native AVX2-vs-AVX2 parity vs `nmslib/hnswlib`** (both compiled with identical `GCC 16.2 -O3 -march=native -mavx2 -mfma`, `USE_AVX` verified active): `EvoANN RaBitQ4b` hits **16,262 QPS @ 95.22%** and **10,789 QPS @ 97.02%** in **25.9 MiB total RAM** (3.09s build) — **7.3×–7.5× less RAM** and **6.1×–6.8× faster build** than `hnswlib` (`187.9–195.2 MiB`, `19–21s` build, `7,521` / `5,173 QPS` @ `98.5–99.3%`). With top-200 exact rerank, `FastScan1b` hits **3,509 QPS @ 99.66%** (`7.9 MiB` hot index, 2.92s build), matching `hnswlib M=32 efS=64`.
+> - Generalizes to unseen **SIFT-1M 128D** (`4,398 QPS @ 95.46%` in `31.3 MiB` index) and **200K × 768D RAG** (`11,113 QPS @ 96.65%` in `79.2 MiB`; 1M × 768D fits in `0.39 GiB`).
+> - Honest caveats: static IVF index (no online inserts yet), and our separate Python comparison against `pip install faiss-cpu usearch` explicitly discloses that stock Windows PyPI wheels ship without AVX2 (`SIMDConfig=NONE` / `serial`). MIT licensed, `Makefile` + `build.ps1` included.
 
 
 ---
 
 ## Обновление v1.1 (Аудит безопасности CWE-190/476 и честное сравнение с реальными `hnswlib`, `FAISS 1.16.1` и `USearch 2.26.6`)
+
+![Сравнение EvoANN v1.1 с нативным AVX2 hnswlib, FAISS 1.16.1 и USearch 2.26.6](v11_upstream_ann.png)
 
 По урокам 50-агентного симпозиума **EvoANN** был превентивно усилен до версии **v1.1.0**:
 

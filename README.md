@@ -1,5 +1,10 @@
 # EvoANN v1.1 — Ultra-Compact AVX2 RaBitQ Vector Search for Local AI & RAG
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![C11](https://img.shields.io/badge/Core-C11%20%2B%20AVX2%20128%20KB-blue.svg)](#)
+[![Verified](https://img.shields.io/badge/Verification-8%20C%20Oracles%20%2B%206%20Py%20Tests-brightgreen.svg)](#)
+[![Python](https://img.shields.io/badge/Python-pip%20install%20--e%20.-yellow.svg)](#quick-start-linux-macos--windows)
+
 **`EvoANN v1.1`** is a **139 KB zero-dependency, 100% thread-safe C11 + AVX2/FMA vector search engine** (CWE-190/476 & NaN/Inf hardened, with a drop-in Python/NumPy package) built on **RaBitQ (Gao & Long, SIGMOD 2024)** and **Extended 4-Bit RaBitQ (SIGMOD 2025)**, whose core 4-bit kernel was **AI-evolved across multiple frontier LLMs (`GPT-6.2-Sol`, `Gemini-4-Neon`, and an Antigravity subagent)** under strict mathematical verification oracles and zero-float32 RAM caps.
 
 On a single core of an older 2017 laptop CPU (**Intel Core i5-7300HQ, 2.5 GHz, AVX2+FMA, 12 GB RAM**):
@@ -148,13 +153,18 @@ All C and Python benchmarks execute in **3 interleaved round-robin rounds** with
 
 ---
 
-## Quick Start (Python)
+## Quick Start (Linux, macOS & Windows)
+
+```bash
+# Linux / macOS (GCC/Clang with AVX2 + FMA)
+make all
+pip install --no-build-isolation --no-deps -e .
+python3 tests/test_evoann.py
+```
 
 ```powershell
-# 1. Build the 136 KB native AVX2 DLL & test binaries
+# Windows (PowerShell + GCC / w64devkit)
 powershell -ExecutionPolicy Bypass -File build.ps1
-
-# 2. Install editable Python package & run all 7 C oracles + 4 Python tests
 pip install --no-build-isolation --no-deps -e .
 python tests/test_evoann.py
 ```
