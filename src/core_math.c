@@ -1,6 +1,5 @@
 #ifndef _WIN32
 #define _POSIX_C_SOURCE 200809L
-#define _DEFAULT_SOURCE
 #endif
 #include "evoann.h"
 #include <immintrin.h>
@@ -33,7 +32,6 @@ void ea_cooldown_ms(unsigned ms) {
 }
 #else
 #include <time.h>
-#include <unistd.h>
 void *ea_alloc_aligned(size_t bytes) {
     if (bytes == 0) bytes = 64;
     void *p = NULL;
@@ -48,7 +46,12 @@ double ea_now_sec(void) {
     return (double)ts.tv_sec + (double)ts.tv_nsec * 1e-9;
 }
 void ea_cooldown_ms(unsigned ms) {
-    if (ms > 0) usleep(ms * 1000u);
+    if (ms > 0) {
+        struct timespec ts;
+        ts.tv_sec  = (time_t)(ms / 1000u);
+        ts.tv_nsec = (long)((ms % 1000u) * 1000000u);
+        nanosleep(&ts, NULL);
+    }
 }
 #endif
 

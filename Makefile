@@ -1,5 +1,11 @@
 CC      ?= gcc
 UNAME_S := $(shell uname -s)
+UNAME_M := $(shell uname -m)
+
+ifneq ($(filter x86_64 amd64,$(UNAME_M)),$(UNAME_M))
+  $(error EvoANN requires an x86-64 CPU with AVX2+FMA+POPCNT (detected: $(UNAME_M)). ARM64 / Apple Silicon is not currently supported)
+endif
+
 CFLAGS  := -O3 -march=native -mavx2 -mfma -mpopcnt -Wall -Wextra -std=c11 -Isrc
 CORE    := src/core_math.c src/quantizers.c src/rabitq4b_kernel.c
 

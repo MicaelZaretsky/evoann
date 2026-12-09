@@ -194,7 +194,7 @@ ids, dists = index.search(query, k=10, nprobe=16)
 - **Prior Art:** The core unbiased randomized binary and multi-bit quantization theory comes from **Gao & Long, *RaBitQ: Quantizing High-Dimensional Vectors with a Theoretical Error Bound for Approximate Nearest Neighbor Search* (SIGMOD 2024, `arXiv:2405.12497`)** and **Extended RaBitQ (SIGMOD 2025, `arXiv:2409.09913`)**, alongside 4-bit SIMD lookup-table scanning popularized by **FAISS `PQFastScan`** (André et al., VLDB 2015 / Johnson et al.).
 - **Static IVF vs. Dynamic HNSW:** `EvoANN` currently builds a static IVF index in ~3–15 seconds (ideal for read-heavy local RAG corpora and periodic snapshots). For streaming online insertions/deletions or ultra-high recall (`>99%`) at `>50K QPS` when RAM is plentiful, graph indexes like HNSW (`hnswlib`, `FAISS`, `USearch`) remain strong alternatives — though float32 HNSW consumes **~8×–12× more RAM** than `EvoANN RaBitQ4b`.
 - **Dimension Dependence of 0-Rerank 4-Bit RaBitQ:** Because RaBitQ's estimator error scales as $O(1/\sqrt{D})$, pure 0-rerank `RaBitQ4b` excels at modern embedding dimensions ($D \ge 384$: `95.3%–97.4%` Recall@10), whereas on low-dimensional $D=128$ vectors (`SIFT-1M`) pure 4-bit plateaus at ~`91.7%` and benefits from `FastScan1b + R250` (`98.4%–99.1%`) or light top-50 reranking.
-- **CPU Requirement:** Requires x86-64 with AVX2, FMA, and POPCNT (Intel Haswell 2013+ / AMD Excavator 2015+).
+- **CPU / Platform Requirement:** Requires an **x86-64 CPU with AVX2, FMA, and POPCNT** (Linux x86-64, Windows x86-64, or Intel macOS; Intel Haswell 2013+ / AMD Excavator 2015+). Apple Silicon / ARM64 is not currently supported (`Makefile` enforces this check cleanly).
 
 ---
 
