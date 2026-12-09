@@ -19,15 +19,10 @@ void ea_free_aligned(void *ptr) {
     if (ptr) _aligned_free(ptr);
 }
 double ea_now_sec(void) {
-    static double inv_freq = 0.0;
-    LARGE_INTEGER li;
-    if (inv_freq == 0.0) {
-        LARGE_INTEGER f;
-        QueryPerformanceFrequency(&f);
-        inv_freq = 1.0 / (double)f.QuadPart;
-    }
+    LARGE_INTEGER f, li;
+    QueryPerformanceFrequency(&f);
     QueryPerformanceCounter(&li);
-    return (double)li.QuadPart * inv_freq;
+    return (double)li.QuadPart / (double)f.QuadPart;
 }
 void ea_cooldown_ms(unsigned ms) {
     if (ms > 0) Sleep(ms);
@@ -83,7 +78,7 @@ static inline void fwht64_norm(float *x) {
 
 int ea_rotator_init(EaRotator *rot, uint32_t d_orig, uint64_t seed) {
     memset(rot, 0, sizeof(*rot));
-    if (d_orig == 0) return -1;
+    if (d_orig == 0 || d_orig > (1u << 28)) return -1;
     uint32_t d_pad = (d_orig + 63u) & ~63u;
     rot->d_orig = d_orig;
     rot->d_pad  = d_pad;
@@ -271,6 +266,19 @@ void ea_kmeans_train(const float *data, uint32_t n, uint32_t d,
     if (n_sub > n) n_sub = n;
 
     uint32_t *sub_ids = (uint32_t *)calloc(n_sub, sizeof(uint32_t));
+    float    *min_d2  = (float    *)malloc((size_t)n_sub * sizeof(float));
+    double   *sums    = (double   *)calloc((size_t)nlist * d, sizeof(double));
+    uint32_t *counts  = (uint32_t *)calloc(nlist, sizeof(uint32_t));
+    if (!sub_ids || !min_d2 || !sums || !counts) {
+        free(sub_ids); free(min_d2); free(sums); free(counts);
+        for (uint32_t c = 0; c < nlist; ++c) {
+            memcpy(centroids_out + (size_t)c * d, data + (size_t)(c % n) * d, (size_t)d * sizeof(float));
+        }
+        if (assign_out) {
+            for (uint32_t i = 0; i < n; ++i) assign_out[i] = i % nlist;
+        }
+        return;
+    }
     if (n_sub == n) {
         for (uint32_t i = 0; i < n_sub; ++i) sub_ids[i] = i;
     } else {
@@ -279,7 +287,6 @@ void ea_kmeans_train(const float *data, uint32_t n, uint32_t d,
     }
 
     /* k-means++ initialization on subsample (fast & avoids dead clusters!) */
-    float *min_d2 = (float *)malloc(n_sub * sizeof(float));
     uint32_t first = sub_ids[ea_splitmix64(&rng) % n_sub];
     memcpy(centroids_out, data + (size_t)first * d, (size_t)d * sizeof(float));
     for (uint32_t i = 0; i < n_sub; ++i)
@@ -309,8 +316,6 @@ void ea_kmeans_train(const float *data, uint32_t n, uint32_t d,
     free(min_d2);
 
     /* Lloyd iterations on subsample */
-    double   *sums   = (double   *)calloc((size_t)nlist * d, sizeof(double));
-    uint32_t *counts = (uint32_t *)calloc(nlist, sizeof(uint32_t));
     for (uint32_t it = 0; it < iters; ++it) {
         memset(sums, 0, (size_t)nlist * d * sizeof(double));
         memset(counts, 0, nlist * sizeof(uint32_t));
@@ -383,6 +388,12 @@ int ea_dataset_load(const char *path, EaDataset *ds) {
     ds->d       = hdr[4];
     ds->gt_k    = hdr[5];
 
+    if (ds->d == 0 ||
+        (size_t)ds->n_train > (SIZE_MAX / sizeof(float)) / ds->d ||
+        (size_t)ds->n_test  > (SIZE_MAX / sizeof(float)) / ds->d ||
+        (ds->gt_k > 0 && (size_t)ds->n_test > (SIZE_MAX / sizeof(int32_t)) / ds->gt_k)) {
+        fclose(f); return -1;
+    }
     size_t tr_n = (size_t)ds->n_train * ds->d;
     size_t te_n = (size_t)ds->n_test  * ds->d;
     size_t gt_n = (size_t)ds->n_test  * ds->gt_k;

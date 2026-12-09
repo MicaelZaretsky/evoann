@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "evoann"
-version = "1.0.0"
+version = "1.1.0"
 description = "Ultra-compact AVX2 RaBitQ (1-bit FastScan & 4-bit Extended) vector search engine for local AI & RAG"
 readme = "README.md"
 license = { text = "MIT" }

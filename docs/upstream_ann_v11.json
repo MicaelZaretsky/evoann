@@ -1,0 +1,135 @@
+{
+  "dataset": "Official ANN-Benchmarks Fashion-MNIST 784D (60,000 x 784D, 1,000 queries)",
+  "threads": 1,
+  "raw_float32_mb": 179.44,
+  "versions": {
+    "evoann": "1.1.0",
+    "faiss": "1.16.1",
+    "faiss_simd_level": "NONE",
+    "usearch": "2.26.6",
+    "usearch_hw_accel": "serial"
+  },
+  "results": [
+    {
+      "name": "EvoANN RaBitQ4b p4 (0R)",
+      "family": "EvoANN-4b",
+      "recall10": 0.9522,
+      "batch_qps": 17478.6,
+      "online_1q_qps": 11484.7,
+      "online_1q_ms": 0.0871,
+      "index_mb": 25.94,
+      "total_mb": 25.94,
+      "build_s": 3.38
+    },
+    {
+      "name": "EvoANN RaBitQ4b p8 (0R)",
+      "family": "EvoANN-4b",
+      "recall10": 0.9702,
+      "batch_qps": 13509.0,
+      "online_1q_qps": 7618.4,
+      "online_1q_ms": 0.1313,
+      "index_mb": 25.94,
+      "total_mb": 25.94,
+      "build_s": 3.38
+    },
+    {
+      "name": "EvoANN FastScan1b p8 (R200)",
+      "family": "EvoANN-1b",
+      "recall10": 0.9966,
+      "batch_qps": 4255.6,
+      "online_1q_qps": 3518.3,
+      "online_1q_ms": 0.2842,
+      "index_mb": 7.9,
+      "total_mb": 187.34,
+      "build_s": 3.25
+    },
+    {
+      "name": "FAISS RR+IVF-RaBitQ4FS p4",
+      "family": "FAISS-RaBitQ4FS",
+      "recall10": 0.9546,
+      "batch_qps": 887.5,
+      "online_1q_qps": 715.0,
+      "online_1q_ms": 1.3986,
+      "index_mb": 27.66,
+      "total_mb": 27.66,
+      "build_s": 12.44
+    },
+    {
+      "name": "FAISS RR+IVF-RaBitQ4FS p8",
+      "family": "FAISS-RaBitQ4FS",
+      "recall10": 0.9733,
+      "batch_qps": 488.8,
+      "online_1q_qps": 443.9,
+      "online_1q_ms": 2.253,
+      "index_mb": 27.66,
+      "total_mb": 27.66,
+      "build_s": 12.44
+    },
+    {
+      "name": "FAISS RR+IVF-RaBitQ4 p8",
+      "family": "FAISS-RaBitQ4",
+      "recall10": 0.973,
+      "batch_qps": 1273.9,
+      "online_1q_qps": 1021.7,
+      "online_1q_ms": 0.9788,
+      "index_mb": 26.76,
+      "total_mb": 26.76,
+      "build_s": 12.54
+    },
+    {
+      "name": "FAISS IVF-PQ196x4FS p8",
+      "family": "FAISS-PQFS",
+      "recall10": 0.7403,
+      "batch_qps": 633.3,
+      "online_1q_qps": 639.9,
+      "online_1q_ms": 1.5627,
+      "index_mb": 6.71,
+      "total_mb": 6.71,
+      "build_s": 5.54
+    },
+    {
+      "name": "FAISS HNSW32 f32 (ef=32)",
+      "family": "FAISS-HNSW",
+      "recall10": 0.9899,
+      "batch_qps": 6267.5,
+      "online_1q_qps": 5071.1,
+      "online_1q_ms": 0.1972,
+      "index_mb": 195.02,
+      "total_mb": 195.02,
+      "build_s": 18.07
+    },
+    {
+      "name": "FAISS HNSW32 f32 (ef=64)",
+      "family": "FAISS-HNSW",
+      "recall10": 0.9963,
+      "batch_qps": 3825.4,
+      "online_1q_qps": 3693.1,
+      "online_1q_ms": 0.2708,
+      "index_mb": 195.02,
+      "total_mb": 195.02,
+      "build_s": 18.07
+    },
+    {
+      "name": "USearch HNSW f32 (ef=48)",
+      "family": "USearch-f32",
+      "recall10": 0.9926,
+      "batch_qps": 3825.3,
+      "online_1q_qps": 3285.2,
+      "online_1q_ms": 0.3044,
+      "index_mb": 272.5,
+      "total_mb": 272.5,
+      "build_s": 19.06
+    },
+    {
+      "name": "USearch HNSW i8  (ef=64)",
+      "family": "USearch-i8",
+      "recall10": 0.7641,
+      "batch_qps": 4013.8,
+      "online_1q_qps": 3373.1,
+      "online_1q_ms": 0.2965,
+      "index_mb": 80.5,
+      "total_mb": 80.5,
+      "build_s": 16.81
+    }
+  ]
+}

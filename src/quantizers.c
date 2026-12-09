@@ -448,7 +448,8 @@ void ea_rabitq1_flat_search(const EaRaBitQ1Flat *idx, const float *q, uint32_t k
 int ea_fastscan1b_build(EaFastScan1bIndex *idx, const float *db, uint32_t n, uint32_t d,
                         uint32_t nlist, int metric, int keep_raw_copy, uint64_t seed) {
     memset(idx, 0, sizeof(*idx));
-    if (n == 0 || d == 0) return -1;
+    if (!db || n == 0 || d == 0 || d > UINT32_MAX - 63u) return -1;
+    if ((size_t)n > (SIZE_MAX / sizeof(float)) / (size_t)d) return -1;
     if (nlist < 1u) nlist = 1u;
     if (nlist > n)  nlist = n;
 
@@ -691,7 +692,7 @@ static inline void fastscan_push_8(__m256 lut_f, const float *r2_p, const float 
 void ea_fastscan1b_search(const EaFastScan1bIndex *idx, const float *q, uint32_t k,
                           uint32_t nprobe, uint32_t rerank_top,
                           const float *external_raw_db, EaNeighbor *out) {
-    if (k == 0 || idx->n == 0) return;
+    if (!idx || !q || !out || k == 0 || idx->n == 0) return;
     const uint32_t d = idx->d;
     const uint32_t d_pad = idx->d_pad;
     const uint32_t n_octets = d_pad >> 3;
@@ -712,6 +713,25 @@ void ea_fastscan1b_search(const EaFastScan1bIndex *idx, const float *q, uint32_t
     size_t lut_bytes = (size_t)(d_pad >> 2) * 16u;
     uint8_t *luts = (lut_bytes <= 8192u) ? luts_stack : (uint8_t *)ea_alloc_aligned(lut_bytes);
 
+    uint32_t eff_probe = (nprobe == 0) ? 1u : (nprobe < idx->nlist ? nprobe : idx->nlist);
+    EaNeighbor probe_stack[1024];
+    EaNeighbor *probes = (eff_probe <= 1024u) ? probe_stack
+                       : (EaNeighbor *)malloc((size_t)eff_probe * sizeof(EaNeighbor));
+    EaNeighbor heap_stack[1024];
+    EaNeighbor *heap = (cand_k == eff_k && !do_rerank) ? out
+                     : ((cand_k <= 1024u) ? heap_stack
+                                          : (EaNeighbor *)malloc((size_t)cand_k * sizeof(EaNeighbor)));
+    if (!q_work || !q_rot || !qr || !luts || !probes || !heap) {
+        if (heap && heap != out && heap != heap_stack) free(heap);
+        if (probes && probes != probe_stack) free(probes);
+        if (q_work && q_work != q_stack) ea_free_aligned(q_work);
+        if (q_rot  && q_rot  != qrot_stack) ea_free_aligned(q_rot);
+        if (qr     && qr     != qr_stack) ea_free_aligned(qr);
+        if (luts   && luts   != luts_stack) ea_free_aligned(luts);
+        fill_tail_inf(out, 0, k);
+        return;
+    }
+
     if (idx->metric == EA_METRIC_COSINE) normalize_vec(q, q_work, d);
     else memcpy(q_work, q, (size_t)d * sizeof(float));
 
@@ -719,20 +739,12 @@ void ea_fastscan1b_search(const EaFastScan1bIndex *idx, const float *q, uint32_t
     ea_rotator_apply(&idx->rot, q_work, q_rot);
 
     /* Select top-nprobe IVF clusters */
-    uint32_t eff_probe = (nprobe == 0) ? 1u : (nprobe < idx->nlist ? nprobe : idx->nlist);
-    EaNeighbor probe_stack[1024];
-    EaNeighbor *probes = (eff_probe <= 1024u) ? probe_stack
-                       : (EaNeighbor *)malloc((size_t)eff_probe * sizeof(EaNeighbor));
     if (idx->nlist == 1u) {
         probes[0].id = 0; probes[0].dist = 0.0f;
     } else {
         select_top_clusters(idx->centroids, idx->nlist, d, q_work, eff_probe, probes);
     }
 
-    EaNeighbor heap_stack[1024];
-    EaNeighbor *heap = (cand_k == eff_k && !do_rerank) ? out
-                     : ((cand_k <= 1024u) ? heap_stack
-                                          : (EaNeighbor *)malloc((size_t)cand_k * sizeof(EaNeighbor)));
     uint32_t hlen = 0;
 
     const __m256i mask_0f   = _mm256_set1_epi8(0x0F);

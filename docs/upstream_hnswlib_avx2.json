@@ -1,0 +1,17 @@
+{
+  "dataset": "Official Fashion-MNIST 784D (60K x 784D, 1K queries)",
+  "compiler": "GCC 16.2 -O3 -march=native -mavx2 -mfma",
+  "hnswlib_simd": "AVX2+FMA (USE_AVX active)",
+  "threads": 1,
+  "raw_float32_mb": 179.44,
+  "results": [
+    {"name":"EvoANN RaBitQ4b p4 (0R, ZERO f32)","recall10":0.95220,"qps_med":16261.9,"lat_ms":0.0615,"index_mb":25.94,"total_mb":25.94,"build_s":3.09},
+    {"name":"EvoANN RaBitQ4b p8 (0R, ZERO f32)","recall10":0.97020,"qps_med":10788.8,"lat_ms":0.0927,"index_mb":25.94,"total_mb":25.94,"build_s":3.09},
+    {"name":"EvoANN FastScan1b p8 (R200)","recall10":0.99660,"qps_med":3509.4,"lat_ms":0.2849,"index_mb":7.90,"total_mb":187.34,"build_s":2.92},
+    {"name":"hnswlib AVX2 M=16 efS=24 (f32)","recall10":0.98470,"qps_med":7521.0,"lat_ms":0.1330,"index_mb":187.93,"total_mb":187.93,"build_s":18.95},
+    {"name":"hnswlib AVX2 M=16 efS=48 (f32)","recall10":0.99430,"qps_med":5109.5,"lat_ms":0.1957,"index_mb":187.93,"total_mb":187.93,"build_s":18.95},
+    {"name":"hnswlib AVX2 M=16 efS=96 (f32)","recall10":0.99770,"qps_med":2640.1,"lat_ms":0.3788,"index_mb":187.93,"total_mb":187.93,"build_s":18.95},
+    {"name":"hnswlib AVX2 M=32 efS=32 (f32)","recall10":0.99270,"qps_med":5173.3,"lat_ms":0.1933,"index_mb":195.25,"total_mb":195.25,"build_s":20.89},
+    {"name":"hnswlib AVX2 M=32 efS=64 (f32)","recall10":0.99730,"qps_med":3420.7,"lat_ms":0.2923,"index_mb":195.25,"total_mb":195.25,"build_s":20.89}
+  ]
+}

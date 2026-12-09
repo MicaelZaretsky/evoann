@@ -878,7 +878,8 @@ static void quantize_rabitq4_bitplanar_avx2(const float *o, uint32_t d_pad,
 int ea_rabitq4b_build(EaRaBitQ4bIndex *idx, const float *db, uint32_t n, uint32_t d,
                       uint32_t nlist, int metric, uint64_t seed) {
     memset(idx, 0, sizeof(*idx));
-    if (n == 0 || d == 0) return -1;
+    if (!db || n == 0 || d == 0 || d > UINT32_MAX - 63u) return -1;
+    if ((size_t)n > (SIZE_MAX / sizeof(float)) / (size_t)d) return -1;
     if (nlist < 1u) nlist = 1u;
     if (nlist > n)  nlist = n;
 
@@ -1078,8 +1079,9 @@ void ea_rabitq4b_free(EaRaBitQ4bIndex *idx) {
 void ea_rabitq4b_search(const EaRaBitQ4bIndex *idx, const float *q, uint32_t k,
                         uint32_t nprobe, const float *optional_rerank_db,
                         uint32_t rerank_top, EaNeighbor *out) {
+    if (!idx || !q || !out || k == 0 || idx->n == 0) return;
     const Rq4Impl *imp = (const Rq4Impl *)idx->impl;
-    if (!imp || k == 0 || idx->n == 0) return;
+    if (!imp) return;
 
     const uint32_t d = idx->d, d_pad = idx->d_pad;
     const uint32_t n_octets = d_pad >> 3;
@@ -1099,6 +1101,7 @@ void ea_rabitq4b_search(const EaRaBitQ4bIndex *idx, const float *q, uint32_t k,
     float *q_work_buf = NULL;
     if (idx->metric == EA_METRIC_COSINE) {
         q_work_buf = (d <= 2048u) ? q_stack : (float *)ea_alloc_aligned((size_t)d * sizeof(float));
+        if (!q_work_buf) { fill_tail_inf(out, 0, k); return; }
         normalize_vec(q, q_work_buf, d);
         q_work_ptr = q_work_buf;
     }
@@ -1109,12 +1112,28 @@ void ea_rabitq4b_search(const EaRaBitQ4bIndex *idx, const float *q, uint32_t k,
     size_t lut_bytes = (size_t)(d_pad >> 2) * 16u;
     uint8_t *luts  = (lut_bytes <= 8192u) ? luts_stack : (uint8_t *)ea_alloc_aligned(lut_bytes);
 
-    rotator_apply_avx2(imp, q_work_ptr, q_rot);
-
     uint32_t eff_probe = (nprobe == 0) ? 1u : (nprobe < idx->nlist ? nprobe : idx->nlist);
     EaNeighbor probe_stack[1024];
     EaNeighbor *probes = (eff_probe <= 1024u) ? probe_stack
                        : (EaNeighbor *)malloc((size_t)eff_probe * sizeof(EaNeighbor));
+    EaNeighbor heap_stack[1024];
+    EaNeighbor *heap = (stage2_k == eff_k && !do_rerank) ? out
+                     : ((stage2_k <= 1024u) ? heap_stack
+                                            : (EaNeighbor *)malloc((size_t)stage2_k * sizeof(EaNeighbor)));
+    if (!q_rot || !qr || !qr16 || !luts || !probes || !heap) {
+        if (heap && heap != out && heap != heap_stack) free(heap);
+        if (probes && probes != probe_stack) free(probes);
+        if (q_work_buf && q_work_buf != q_stack) ea_free_aligned(q_work_buf);
+        if (q_rot && q_rot != qrot_stack) ea_free_aligned(q_rot);
+        if (qr && qr != qr_stack) ea_free_aligned(qr);
+        if (qr16 && qr16 != qr16_stack) ea_free_aligned(qr16);
+        if (luts && luts != luts_stack) ea_free_aligned(luts);
+        fill_tail_inf(out, 0, k);
+        return;
+    }
+
+    rotator_apply_avx2(imp, q_work_ptr, q_rot);
+
     if (idx->nlist == 1u) {
         probes[0].id = 0;
         probes[0].dist = 0.0f;
@@ -1122,10 +1141,6 @@ void ea_rabitq4b_search(const EaRaBitQ4bIndex *idx, const float *q, uint32_t k,
         select_top_clusters_i8_avx2(imp, idx->nlist, d_pad, q_rot, eff_probe, probes);
     }
 
-    EaNeighbor heap_stack[1024];
-    EaNeighbor *heap = (stage2_k == eff_k && !do_rerank) ? out
-                     : ((stage2_k <= 1024u) ? heap_stack
-                                            : (EaNeighbor *)malloc((size_t)stage2_k * sizeof(EaNeighbor)));
     uint32_t hlen = 0;
     __m256 v_tau = _mm256_set1_ps(INFINITY);
 

@@ -158,6 +158,25 @@ static void test_corner_cases(void) {
     ea_fastscan1b_free(&fs1); ea_rabitq4b_free(&rq1);
 }
 
+/* Test 3c: CWE-190 / CWE-476 input overflow & NULL guard hardening */
+static void test_cwe_hardening(void) {
+    EaRotator rot;
+    int r_zero = ea_rotator_init(&rot, 0u, 1u);
+    int r_ovf  = ea_rotator_init(&rot, UINT32_MAX, 1u);
+    int r_ovf2 = ea_rotator_init(&rot, UINT32_MAX - 10u, 1u);
+
+    EaFastScan1bIndex fs;
+    EaRaBitQ4bIndex   rq4;
+    float dummy[4] = {1.0f, 2.0f, 3.0f, 4.0f};
+    int b_null_fs  = ea_fastscan1b_build(&fs, NULL, 10u, 4u, 2u, EA_METRIC_L2, 0, 1u);
+    int b_null_rq4 = ea_rabitq4b_build(&rq4, NULL, 10u, 4u, 2u, EA_METRIC_L2, 1u);
+    int b_ovf_rq4  = ea_rabitq4b_build(&rq4, dummy, 10u, UINT32_MAX, 2u, EA_METRIC_L2, 1u);
+
+    CHECK(r_zero != 0 && r_ovf != 0 && r_ovf2 != 0 &&
+          b_null_fs != 0 && b_null_rq4 != 0 && b_ovf_rq4 != 0,
+          "CWE-190/476 hardening: d=0, d=UINT32_MAX wraparound & NULL db safely rejected");
+}
+
 /* Test 4: End-to-end Structured 384D Manifold Recall@10 (L2 & COSINE) across all 5 engines */
 static void test_clustered_recall(void) {
     const uint32_t n = 10000, nq = 100, d = 384, k = 10, n_modes = 40, rank = 24;
@@ -267,6 +286,7 @@ int main(void) {
     test_fwht_orthogonality();
     test_rabitq_unbiasedness();
     test_corner_cases();
+    test_cwe_hardening();
     test_clustered_recall();
     printf("SUMMARY: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;

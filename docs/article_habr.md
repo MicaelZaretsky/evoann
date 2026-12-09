@@ -145,3 +145,16 @@
 > I built **EvoANN**, a zero-dependency 136 KB C11 + AVX2/FMA vector search engine (with a drop-in Python/NumPy package) implementing 1-bit `pshufb` FastScan RaBitQ and bit-plane cascaded 4-bit RaBitQ (Gao & Long, SIGMOD 2024/2025) — and then ran a multi-model AI evolutionary tournament (`GPT-6.2-Sol`, `Gemini-4-Neon`, and an Antigravity subagent) to evolve the inner 4-bit AVX2 kernel under strict 7/7 mathematical/corner-case C oracles and a hard zero-float32 RAM cap.
 >
 > All three valid AI-evolved kernels beat our hand-engineered bit-plane cascade seed (`1.75×`, `1.92×`, and `2.76×`) with **0.00% recall loss** on real official ANN-Benchmarks **Fashion-MNIST 784D** (`20,171 QPS @ 95.31%` and `11,956 QPS @ 97.14%` on a single 2017 i5-7300HQ core in **`25.9 MiB` total RAM — zero float32 vectors**), and generalized cleanly to unseen **SIFT-1M 128D** (1,000,000 real vectors) and **200K × 768D RAG** (`11,113 QPS @ 96.65%` in `79.2 MiB` = 7.4× smaller total RAM; 1M × 768D fits in `0.39 GiB`!). MIT licensed, reproducible scripts included.
+
+
+---
+
+## Обновление v1.1 (Аудит безопасности CWE-190/476 и честное сравнение с реальными `hnswlib`, `FAISS 1.16.1` и `USearch 2.26.6`)
+
+По урокам 50-агентного симпозиума **EvoANN** был превентивно усилен до версии **v1.1.0**:
+
+1. **Закрытие CWE-190 / CWE-476, NaN/Inf-защита и подтверждённая потокобезопасность:** добавлены проверки переполнения `d_pad` и размеров выделения, проверки `NULL` при OOM во всех путях поиска и k-means, строгий отсев `NaN`/`Inf` на входе (при этом внешняя матрица `raw_vectors` при rerank передаётся за $O(1)$ без повторного сканирования), а тест `ThreadPoolExecutor(4)` подтвердил побитово детерминированный многопоточный поиск (все **8/8 C-оракулов + 6/6 Python-тестов** пройдены).
+2. **Честный нативный C++ AVX2-vs-AVX2 бенчмарк против официального `nmslib/hnswlib` (`GCC 16.2 -O3 -march=native -mavx2 -mfma`, `USE_AVX` подтверждён, 1 поток, `Fashion-MNIST 784D`):**
+   - **`EvoANN RaBitQ4b` (0R, ZERO float32):** **`16,262 QPS` @ `95.22%`** и **`10,789 QPS` @ `97.02%`** при **`25.9 MiB` RAM** и сборке за **`3.09 с`** — в **`7.25×–7.54×` меньше памяти**, в **`6.1×–6.8×` быстрее построение** и в **`1.43×–2.16×` выше пропускная способность**, чем у `hnswlib AVX2 M=16 efS=24` (`7,521 QPS` @ `98.47%`, `187.9 MiB`, `18.95 с`).
+   - **`EvoANN FastScan1b p8 (R200)`:** **`3,509 QPS` @ `99.66%`** (`7.9 MiB` горячий индекс, сборка `2.92 с`) — на уровне `hnswlib AVX2 M=32 efS=64` (`3,421 QPS` @ `99.73%`, `195.2 MiB`, сборка `20.89 с`), но с **`7.1×` более быстрым построением**.
+3. **Реальная экосистема Python (`FAISS 1.16.1` и `USearch 2.26.6`) с честным раскрытием SIMD-статуса:** стоковые Windows-колёса PyPI `faiss-cpu 1.16.1` (`SIMDConfig=NONE`) и `usearch 2.26.6` (`hw=serial` на Kaby Lake) работают без AVX2 — в реальной установке из `pip` `EvoANN RaBitQ4b` опережает официальный `FAISS RR+IVF-RaBitQ4FS` в **`19.7×–27.6×`** (Batch) и **`16.1×–17.2×`** (Online 1-query) при меньшем объёме памяти (`25.9 MiB` против `27.7 MiB`) и в **`3.7×` более быстрой сборке** (`3.38 с` против `12.44 с`), а `USearch HNSW i8` (с корректным L2-инвариантным масштабированием `[-1, 1]`) уступает по точности (`76.41%` против `97.02%`) и требует в `3.1×` больше RAM (`80.5 MiB`).

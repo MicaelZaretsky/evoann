@@ -1,4 +1,5 @@
 #include "evoann.h"
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -22,9 +23,21 @@ typedef struct {
     EaRaBitQ4bIndex   rq4;
 } EvoAnnHandle;
 
+EA_EXPORT const char *evoann_version(void) {
+    return "1.1.0";
+}
+
 EA_EXPORT void *evoann_create(const float *db, uint32_t n, uint32_t d,
                               uint32_t nlist, int mode, int metric,
                               int keep_raw_copy, uint64_t seed) {
+    /* CWE-190 / CWE-476 / NaN-Inf hardened input validation */
+    if (!db || n == 0 || d == 0 || d > UINT32_MAX - 63u) return NULL;
+    if ((size_t)n > (SIZE_MAX / sizeof(float)) / (size_t)d) return NULL;
+    const size_t total_elems = (size_t)n * (size_t)d;
+    for (size_t i = 0; i < total_elems; ++i) {
+        if (!isfinite(db[i])) return NULL;
+    }
+
     EvoAnnHandle *h = (EvoAnnHandle *)calloc(1, sizeof(EvoAnnHandle));
     if (!h) return NULL;
     h->mode   = mode;
@@ -73,7 +86,7 @@ EA_EXPORT void evoann_search_batch(void *handle, const float *queries, uint32_t 
                                    const float *external_raw_db,
                                    uint32_t *ids_out, float *dists_out) {
     EvoAnnHandle *h = (EvoAnnHandle *)handle;
-    if (!h || nq == 0 || k == 0) return;
+    if (!h || !queries || !ids_out || !dists_out || nq == 0 || k == 0) return;
 
     EaNeighbor *tmp = (EaNeighbor *)malloc((size_t)k * sizeof(EaNeighbor));
     if (!tmp) return;
@@ -98,7 +111,7 @@ EA_EXPORT void evoann_search_batch(void *handle, const float *queries, uint32_t 
 EA_EXPORT void evoann_exact_batch(const float *db, uint32_t n, uint32_t d,
                                   const float *queries, uint32_t nq, uint32_t k,
                                   uint32_t *ids_out, float *dists_out) {
-    if (n == 0 || d == 0 || nq == 0 || k == 0) return;
+    if (!db || !queries || !ids_out || !dists_out || n == 0 || d == 0 || nq == 0 || k == 0) return;
     EaNeighbor *tmp = (EaNeighbor *)malloc((size_t)k * sizeof(EaNeighbor));
     if (!tmp) return;
     for (uint32_t qi = 0; qi < nq; ++qi) {

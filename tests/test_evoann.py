@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Comprehensive verification & edge-case test suite for EvoANN."""
 
+from concurrent.futures import ThreadPoolExecutor
 import subprocess
 import sys
 from pathlib import Path
@@ -111,9 +112,56 @@ def test_corner_cases():
     print("[PASS] Python corner cases (zeros, duplicates, n=17<32, odd D=73, k=25>n)")
 
 
+def test_multithreaded_concurrent_search():
+    rng = np.random.default_rng(2026)
+    db, qs = _make_structured_data(rng, 5000, 64, 384, n_modes=24, rank=24)
+    for mode in ("rabitq4b", "fastscan1b"):
+        idx = EvoIndex(db, mode=mode, metric="l2", nlist=48, keep_raw_copy=(mode == "fastscan1b"))
+        ref_ids, ref_dists = idx.search(qs, k=10, nprobe=12, rerank_top=80 if mode == "fastscan1b" else 0)
+
+        def worker(chunk_i):
+            sl = slice(chunk_i * 16, (chunk_i + 1) * 16)
+            ids, dists = idx.search(qs[sl], k=10, nprobe=12, rerank_top=80 if mode == "fastscan1b" else 0)
+            return np.array_equal(ids, ref_ids[sl]) and np.array_equal(dists, ref_dists[sl])
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            ok = list(pool.map(worker, range(4)))
+        assert all(ok), f"Concurrent search race detected in mode={mode}"
+    print("[PASS] Multi-threaded concurrent search (4 threads, bit-exact deterministic across both modes)")
+
+
+def test_nan_inf_and_invalid_inputs():
+    db = np.ones((64, 128), dtype=np.float32)
+    db_nan = db.copy()
+    db_nan[3, 7] = np.nan
+    db_inf = db.copy()
+    db_inf[5, 2] = np.inf
+    for bad in (db_nan, db_inf):
+        raised = False
+        try:
+            EvoIndex(bad, mode="rabitq4b")
+        except ValueError:
+            raised = True
+        assert raised, "Expected ValueError on NaN/Inf index vectors"
+
+    idx = EvoIndex(db, mode="rabitq4b", nlist=4)
+    q_nan = np.ones(128, dtype=np.float32)
+    q_nan[10] = np.nan
+    for call in (lambda: idx.search(q_nan, k=5), lambda: idx.search(db[0], k=0)):
+        raised = False
+        try:
+            call()
+        except ValueError:
+            raised = True
+        assert raised, "Expected ValueError on NaN query or k<=0"
+    print("[PASS] NaN/Inf and invalid input guards (build & search)")
+
+
 if __name__ == "__main__":
     test_c_oracle()
     test_python_l2_and_compression()
     test_python_cosine_rag()
     test_corner_cases()
-    print("ALL 4/4 EVOANN TESTS PASSED!")
+    test_multithreaded_concurrent_search()
+    test_nan_inf_and_invalid_inputs()
+    print("ALL 6/6 EVOANN TESTS PASSED!")

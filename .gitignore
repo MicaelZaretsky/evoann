@@ -14,3 +14,5 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 dist/
+
+third_party/

@@ -1,6 +1,6 @@
-# EvoANN — Ultra-Compact AVX2 RaBitQ Vector Search for Local AI & RAG
+# EvoANN v1.1 — Ultra-Compact AVX2 RaBitQ Vector Search for Local AI & RAG
 
-**`EvoANN`** is a **136 KB zero-dependency C11 + AVX2/FMA vector search engine** (with a drop-in Python/NumPy package) built on **RaBitQ (Gao & Long, SIGMOD 2024)** and **Extended 4-Bit RaBitQ (SIGMOD 2025)**, whose core 4-bit kernel was **AI-evolved across multiple frontier LLMs (`GPT-6.2-Sol`, `Gemini-4-Neon`, and an Antigravity subagent)** under strict mathematical verification oracles and zero-float32 RAM caps.
+**`EvoANN v1.1`** is a **139 KB zero-dependency, 100% thread-safe C11 + AVX2/FMA vector search engine** (CWE-190/476 & NaN/Inf hardened, with a drop-in Python/NumPy package) built on **RaBitQ (Gao & Long, SIGMOD 2024)** and **Extended 4-Bit RaBitQ (SIGMOD 2025)**, whose core 4-bit kernel was **AI-evolved across multiple frontier LLMs (`GPT-6.2-Sol`, `Gemini-4-Neon`, and an Antigravity subagent)** under strict mathematical verification oracles and zero-float32 RAM caps.
 
 On a single core of an older 2017 laptop CPU (**Intel Core i5-7300HQ, 2.5 GHz, AVX2+FMA, 12 GB RAM**):
 - **Real `Fashion-MNIST 784D` (60K vectors, 1K official test queries, ZERO float32 vectors in RAM):**
@@ -26,7 +26,10 @@ On a single core of an older 2017 laptop CPU (**Intel Core i5-7300HQ, 2.5 GHz, A
 ### 3. Exact In-RAM Compression (Distinguishing Pure Index RAM vs. Total RAM)
 ![RAM Compression](docs/ram_compression.png)
 
-### 4. Drop-In Python Benchmark vs. SciPy & NumPy
+### 4. Real Upstream ANN Comparison: Native AVX2 `nmslib/hnswlib` + PyPI `FAISS 1.16.1` & `USearch 2.26.6`
+![EvoANN v1.1 vs Real Upstream ANN Libraries](docs/v11_upstream_ann.png)
+
+### 5. Drop-In Python Benchmark vs. SciPy & NumPy
 ![Python Ecosystem Benchmark](docs/python_benchmark.png)
 
 ---
@@ -109,6 +112,39 @@ All C and Python benchmarks execute in **3 interleaved round-robin rounds** with
 | `SQ8-AVX2` | 99.20% | 37.2 | 26.872 ms | 146.5 MiB | 146.5 MiB |
 | `FastScan1b-p8 (R150)` | **100.00%** | **4,768.4** | **0.210 ms** | **23.3 MiB (25.1×)** | 609.2 MiB (w/ f32 store) |
 | **`EvoANN RaBitQ4b-p8 (0R)`** | **96.65%** | **11,112.5** | **0.090 ms** | **79.2 MiB (7.4×)** | **79.2 MiB (ZERO f32!)** |
+
+### Part 4: Real Upstream ANN Libraries (`nmslib/hnswlib` Native AVX2, Meta `FAISS 1.16.1`, `USearch 2.26.6` — Real `Fashion-MNIST 784D`, Strict 1 Thread)
+
+#### 4A. Native C++ AVX2-vs-AVX2 Parity (BOTH compiled with `GCC 16.2 -O3 -march=native -mavx2 -mfma`, `USE_AVX` verified active)
+
+| Engine (1 Thread, Native AVX2+FMA) | Recall@10 | Median QPS | Latency | Pure Index RAM | Total RAM | Build Time |
+|---|---:|---:|---:|---:|---:|---:|
+| **`EvoANN v1.1 RaBitQ4b p4 (0R)`** | **95.22%** | **16,261.9** | **0.062 ms** | **25.9 MiB** | **25.9 MiB (`7.3×` less!)** | **3.09 s (`6.1×` faster!)** |
+| **`EvoANN v1.1 RaBitQ4b p8 (0R)`** | **97.02%** | **10,788.8** | **0.093 ms** | **25.9 MiB** | **25.9 MiB (`7.5×` less!)** | **3.09 s (`6.8×` faster!)** |
+| **`EvoANN v1.1 FastScan1b p8 (R200)`** | **99.66%** | **3,509.4** | **0.285 ms** | **7.9 MiB** | 187.3 MiB (w/ f32) | **2.92 s (`7.1×` faster!)** |
+| `nmslib/hnswlib AVX2 M=16 efS=24` *(f32)* | 98.47% | 7,521.0 | 0.133 ms | 187.9 MiB | 187.9 MiB | 18.95 s |
+| `nmslib/hnswlib AVX2 M=16 efS=48` *(f32)* | 99.43% | 5,109.5 | 0.196 ms | 187.9 MiB | 187.9 MiB | 18.95 s |
+| `nmslib/hnswlib AVX2 M=16 efS=96` *(f32)* | 99.77% | 2,640.1 | 0.379 ms | 187.9 MiB | 187.9 MiB | 18.95 s |
+| `nmslib/hnswlib AVX2 M=32 efS=32` *(f32)* | 99.27% | 5,173.3 | 0.193 ms | 195.2 MiB | 195.2 MiB | 20.89 s |
+| `nmslib/hnswlib AVX2 M=32 efS=64` *(f32)* | 99.73% | 3,420.7 | 0.292 ms | 195.2 MiB | 195.2 MiB | 20.89 s |
+
+#### 4B. Real Python Ecosystem (`pip install faiss-cpu usearch`, 1 Thread, Honest SIMD Disclosure)
+
+> **Honest SIMD Disclosure:** Stock PyPI Windows wheels ship `faiss-cpu 1.16.1` with `SIMDConfig = NONE` (no AVX2) and `usearch 2.26.6` with `hardware_acceleration = serial` on Intel Kaby Lake (AVX2 without AVX-512), whereas `EvoANN` compiles locally with `-march=native -mavx2 -mfma`. We report both **1,000-query batched QPS** and **single-query online streaming QPS**, plus exact serialized/reported RAM (`faiss.serialize_index().nbytes`, `usearch.memory_usage`). For `USearch i8`, inputs are affine-scaled to `[-1, 1]` (exact L2-invariant).
+
+| Python Engine / Config (1 Thread) | Recall@10 | Batch QPS | Online 1q QPS | Exact RAM | Build Time |
+|---|---:|---:|---:|---:|---:|
+| **`EvoANN v1.1 RaBitQ4b p4 (0R)`** *(AVX2)* | **95.22%** | **17,478.6** | **11,484.7** | **25.9 MiB** | **3.38 s** |
+| **`EvoANN v1.1 RaBitQ4b p8 (0R)`** *(AVX2)* | **97.02%** | **13,509.0** | **7,618.4** | **25.9 MiB** | **3.38 s** |
+| **`EvoANN v1.1 FastScan1b p8 (R200)`** *(AVX2)* | **99.66%** | **4,255.6** | **3,518.3** | 187.3 MiB *(7.9 idx)* | **3.25 s** |
+| `FAISS 1.16.1 RR+IVF-RaBitQ4FS p4` *(PyPI wheel)* | 95.46% | 887.5 | 715.0 | 27.7 MiB | 12.44 s |
+| `FAISS 1.16.1 RR+IVF-RaBitQ4FS p8` *(PyPI wheel)* | 97.33% | 488.8 | 443.9 | 27.7 MiB | 12.44 s |
+| `FAISS 1.16.1 RR+IVF-RaBitQ4 p8` *(PyPI wheel)* | 97.30% | 1,273.9 | 1,021.7 | 26.8 MiB | 12.54 s |
+| `FAISS 1.16.1 IVF-PQ196x4FS p8` *(PyPI wheel)* | 74.03% | 633.3 | 639.9 | 6.7 MiB | 5.54 s |
+| `FAISS 1.16.1 HNSW32 f32 (ef=32)` *(PyPI wheel)* | 98.99% | 6,267.5 | 5,071.1 | 195.0 MiB | 18.07 s |
+| `FAISS 1.16.1 HNSW32 f32 (ef=64)` *(PyPI wheel)* | 99.63% | 3,825.4 | 3,693.1 | 195.0 MiB | 18.07 s |
+| `USearch 2.26.6 HNSW f32 (ef=48)` *(PyPI wheel)* | 99.26% | 3,825.3 | 3,285.2 | 272.5 MiB | 19.06 s |
+| `USearch 2.26.6 HNSW i8  (ef=64)` *(scaled `[-1,1]`)* | 76.41% | 4,013.8 | 3,373.1 | 80.5 MiB | 16.81 s |
 
 ---
 

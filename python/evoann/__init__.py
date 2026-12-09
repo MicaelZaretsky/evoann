@@ -15,12 +15,13 @@ from __future__ import annotations
 import ctypes
 import os
 import sys
+import threading
 from pathlib import Path
 from typing import Optional, Tuple
 
 import numpy as np
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __all__ = ["EvoIndex", "exact_search", "compute_recall", "MODE_FASTSCAN1B", "MODE_RABITQ4B"]
 
 MODE_FASTSCAN1B = 0
@@ -47,6 +48,9 @@ def _load_lib() -> ctypes.CDLL:
 def _configure_lib(lib: ctypes.CDLL) -> None:
     c_f32p = ctypes.POINTER(ctypes.c_float)
     c_u32p = ctypes.POINTER(ctypes.c_uint32)
+
+    lib.evoann_version.argtypes = []
+    lib.evoann_version.restype = ctypes.c_char_p
 
     lib.evoann_create.argtypes = [
         c_f32p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint32,
@@ -77,21 +81,26 @@ def _configure_lib(lib: ctypes.CDLL) -> None:
 
 
 _LIB: Optional[ctypes.CDLL] = None
+_LIB_LOCK = threading.Lock()
 
 
 def _lib() -> ctypes.CDLL:
     global _LIB
     if _LIB is None:
-        _LIB = _load_lib()
+        with _LIB_LOCK:
+            if _LIB is None:
+                _LIB = _load_lib()
     return _LIB
 
 
-def _as_f32_2d(arr: np.ndarray, name: str = "array") -> np.ndarray:
+def _as_f32_2d(arr: np.ndarray, name: str = "array", check_finite: bool = True) -> np.ndarray:
     a = np.asarray(arr, dtype=np.float32)
     if a.ndim == 1:
         a = a[None, :]
     if a.ndim != 2:
         raise ValueError(f"{name} must be 1D or 2D, got shape {a.shape}")
+    if check_finite and a.size > 0 and not bool(np.all(np.isfinite(a))):
+        raise ValueError(f"{name} must contain only finite float32 values (no NaN/Inf)")
     return np.ascontiguousarray(a, dtype=np.float32)
 
 
@@ -179,6 +188,8 @@ class EvoIndex:
         """
         if not self._handle:
             raise RuntimeError("Index has been closed")
+        if k <= 0:
+            raise ValueError(f"k must be positive, got {k}")
         single = (np.asarray(queries).ndim == 1)
         q = _as_f32_2d(queries, "queries")
         if q.shape[1] != self.d:
@@ -190,7 +201,7 @@ class EvoIndex:
         raw_ptr = ctypes.POINTER(ctypes.c_float)()
         raw_keep = None
         if raw_vectors is not None and rerank_top > 0:
-            raw_keep = _as_f32_2d(raw_vectors, "raw_vectors")
+            raw_keep = _as_f32_2d(raw_vectors, "raw_vectors", check_finite=False)
             if raw_keep.shape != (self.n, self.d):
                 raise ValueError(f"raw_vectors shape {raw_keep.shape} != ({self.n}, {self.d})")
             raw_ptr = raw_keep.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
