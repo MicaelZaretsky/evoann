@@ -1,0 +1,80 @@
+{
+  "fashion_mnist_784d": {
+    "description": "Fashion-MNIST 784D Euclidean (60K vectors, 1K official test queries)",
+    "provenance": "Real official ANN-Benchmarks HDF5 (fashion-mnist-784-euclidean.hdf5)",
+    "n": 60000, "d": 784, "nq": 1000, "raw_float32_mb": 179.44,
+    "results": [
+      {"name": "Exact-Float32-AVX2", "family": "Exact", "nprobe": 0, "rerank": 0, "recall10": 1.00000, "qps_med": 54.40, "qps_max": 62.76, "lat_ms_med": 18.3809, "index_mb": 179.443, "total_mb": 179.443, "bytes_per_vec_idx": 3136.00, "build_sec": 0.000},
+      {"name": "Naive-Binary-Popcnt", "family": "NaiveBin", "nprobe": 0, "rerank": 0, "recall10": 0.39130, "qps_med": 1235.30, "qps_max": 1376.17, "lat_ms_med": 0.8095, "index_mb": 5.954, "total_mb": 5.954, "bytes_per_vec_idx": 104.05, "build_sec": 0.116},
+      {"name": "SQ8-AVX2", "family": "SQ8", "nprobe": 0, "rerank": 0, "recall10": 0.99960, "qps_med": 117.09, "qps_max": 123.78, "lat_ms_med": 8.5405, "index_mb": 45.782, "total_mb": 45.782, "bytes_per_vec_idx": 800.11, "build_sec": 0.109},
+      {"name": "RaBitQ1-Flat (0R)", "family": "RaBitQ1", "nprobe": 0, "rerank": 0, "recall10": 0.72200, "qps_med": 116.44, "qps_max": 128.06, "lat_ms_med": 8.5880, "index_mb": 6.415, "total_mb": 6.415, "bytes_per_vec_idx": 112.11, "build_sec": 0.931},
+      {"name": "RaBitQ1-Flat (R200)", "family": "RaBitQ1+R", "nprobe": 0, "rerank": 200, "recall10": 1.00000, "qps_med": 114.45, "qps_max": 120.60, "lat_ms_med": 8.7374, "index_mb": 6.415, "total_mb": 185.858, "bytes_per_vec_idx": 112.11, "build_sec": 0.931},
+      {"name": "FastScan1b-p4 (0R)", "family": "FastScan1b-0R", "nprobe": 4, "rerank": 0, "recall10": 0.83830, "qps_med": 10487.07, "qps_max": 15024.78, "lat_ms_med": 0.0954, "index_mb": 7.907, "total_mb": 7.907, "bytes_per_vec_idx": 138.19, "build_sec": 2.883},
+      {"name": "FastScan1b-p8 (0R)", "family": "FastScan1b-0R", "nprobe": 8, "rerank": 0, "recall10": 0.84980, "qps_med": 6826.30, "qps_max": 8418.15, "lat_ms_med": 0.1465, "index_mb": 7.907, "total_mb": 7.907, "bytes_per_vec_idx": 138.19, "build_sec": 2.883},
+      {"name": "FastScan1b-p16 (0R)", "family": "FastScan1b-0R", "nprobe": 16, "rerank": 0, "recall10": 0.85190, "qps_med": 4001.15, "qps_max": 4020.59, "lat_ms_med": 0.2499, "index_mb": 7.907, "total_mb": 7.907, "bytes_per_vec_idx": 138.19, "build_sec": 2.883},
+      {"name": "FastScan1b-p24 (0R)", "family": "FastScan1b-0R", "nprobe": 24, "rerank": 0, "recall10": 0.85200, "qps_med": 2945.11, "qps_max": 3540.47, "lat_ms_med": 0.3395, "index_mb": 7.907, "total_mb": 7.907, "bytes_per_vec_idx": 138.19, "build_sec": 2.883},
+      {"name": "FastScan1b-p32 (0R)", "family": "FastScan1b-0R", "nprobe": 32, "rerank": 0, "recall10": 0.85200, "qps_med": 2366.24, "qps_max": 2761.83, "lat_ms_med": 0.4226, "index_mb": 7.907, "total_mb": 7.907, "bytes_per_vec_idx": 138.19, "build_sec": 2.883},
+      {"name": "FastScan1b-p4 (R200)", "family": "FastScan1b+R", "nprobe": 4, "rerank": 200, "recall10": 0.97170, "qps_med": 4364.81, "qps_max": 4645.24, "lat_ms_med": 0.2291, "index_mb": 7.907, "total_mb": 187.351, "bytes_per_vec_idx": 138.19, "build_sec": 2.883},
+      {"name": "FastScan1b-p8 (R200)", "family": "FastScan1b+R", "nprobe": 8, "rerank": 200, "recall10": 0.99570, "qps_med": 2957.70, "qps_max": 3984.65, "lat_ms_med": 0.3381, "index_mb": 7.907, "total_mb": 187.351, "bytes_per_vec_idx": 138.19, "build_sec": 2.883},
+      {"name": "FastScan1b-p16 (R200)", "family": "FastScan1b+R", "nprobe": 16, "rerank": 200, "recall10": 0.99960, "qps_med": 2633.50, "qps_max": 2977.62, "lat_ms_med": 0.3797, "index_mb": 7.907, "total_mb": 187.351, "bytes_per_vec_idx": 138.19, "build_sec": 2.883},
+      {"name": "FastScan1b-p24 (R200)", "family": "FastScan1b+R", "nprobe": 24, "rerank": 200, "recall10": 1.00000, "qps_med": 1931.16, "qps_max": 2309.49, "lat_ms_med": 0.5178, "index_mb": 7.907, "total_mb": 187.351, "bytes_per_vec_idx": 138.19, "build_sec": 2.883},
+      {"name": "FastScan1b-p32 (R200)", "family": "FastScan1b+R", "nprobe": 32, "rerank": 200, "recall10": 1.00000, "qps_med": 1909.68, "qps_max": 1967.54, "lat_ms_med": 0.5236, "index_mb": 7.907, "total_mb": 187.351, "bytes_per_vec_idx": 138.19, "build_sec": 2.883},
+      {"name": "RaBitQ4b-p4 (0R)", "family": "RaBitQ4b-0R", "nprobe": 4, "rerank": 0, "recall10": 0.95310, "qps_med": 20171.29, "qps_max": 20721.31, "lat_ms_med": 0.0496, "index_mb": 25.945, "total_mb": 25.945, "bytes_per_vec_idx": 453.42, "build_sec": 3.179},
+      {"name": "RaBitQ4b-p8 (0R)", "family": "RaBitQ4b-0R", "nprobe": 8, "rerank": 0, "recall10": 0.97140, "qps_med": 11955.82, "qps_max": 12785.66, "lat_ms_med": 0.0836, "index_mb": 25.945, "total_mb": 25.945, "bytes_per_vec_idx": 453.42, "build_sec": 3.179},
+      {"name": "RaBitQ4b-p16 (0R)", "family": "RaBitQ4b-0R", "nprobe": 16, "rerank": 0, "recall10": 0.97340, "qps_med": 7660.01, "qps_max": 8199.83, "lat_ms_med": 0.1305, "index_mb": 25.945, "total_mb": 25.945, "bytes_per_vec_idx": 453.42, "build_sec": 3.179},
+      {"name": "RaBitQ4b-p24 (0R)", "family": "RaBitQ4b-0R", "nprobe": 24, "rerank": 0, "recall10": 0.97350, "qps_med": 4565.10, "qps_max": 5902.54, "lat_ms_med": 0.2191, "index_mb": 25.945, "total_mb": 25.945, "bytes_per_vec_idx": 453.42, "build_sec": 3.179},
+      {"name": "RaBitQ4b-p32 (0R)", "family": "RaBitQ4b-0R", "nprobe": 32, "rerank": 0, "recall10": 0.97350, "qps_med": 4039.71, "qps_max": 4483.26, "lat_ms_med": 0.2475, "index_mb": 25.945, "total_mb": 25.945, "bytes_per_vec_idx": 453.42, "build_sec": 3.179},
+      {"name": "RaBitQ4b-p48 (0R)", "family": "RaBitQ4b-0R", "nprobe": 48, "rerank": 0, "recall10": 0.97350, "qps_med": 2212.21, "qps_max": 3274.25, "lat_ms_med": 0.4520, "index_mb": 25.945, "total_mb": 25.945, "bytes_per_vec_idx": 453.42, "build_sec": 3.179}
+    ]
+  },
+  "sift_1m_128d": {
+    "description": "SIFT-1M 128D Euclidean (1,000,000 real SIFT vectors, 1K official test queries)",
+    "provenance": "Real official ANN-Benchmarks HDF5 (sift-128-euclidean.hdf5)",
+    "n": 1000000, "d": 128, "nq": 1000, "raw_float32_mb": 488.28,
+    "results": [
+      {"name": "Exact-Float32-AVX2", "family": "Exact", "nprobe": 0, "rerank": 0, "recall10": 0.99800, "qps_med": 23.51, "qps_max": 26.10, "lat_ms_med": 42.5302, "index_mb": 488.281, "total_mb": 488.281, "bytes_per_vec_idx": 512.00, "build_sec": 0.000},
+      {"name": "Naive-Binary-Popcnt", "family": "NaiveBin", "nprobe": 0, "rerank": 0, "recall10": 0.13650, "qps_med": 324.54, "qps_max": 341.22, "lat_ms_med": 3.0813, "index_mb": 15.259, "total_mb": 15.259, "bytes_per_vec_idx": 16.00, "build_sec": 0.609},
+      {"name": "SQ8-AVX2", "family": "SQ8", "nprobe": 0, "rerank": 0, "recall10": 0.99000, "qps_med": 50.98, "qps_max": 51.46, "lat_ms_med": 19.6160, "index_mb": 122.071, "total_mb": 122.071, "bytes_per_vec_idx": 128.00, "build_sec": 0.314},
+      {"name": "FastScan1b-p8 (0R)", "family": "FastScan1b-0R", "nprobe": 8, "rerank": 0, "recall10": 0.48950, "qps_med": 14921.97, "qps_max": 15071.52, "lat_ms_med": 0.0670, "index_mb": 31.258, "total_mb": 31.258, "bytes_per_vec_idx": 32.78, "build_sec": 14.119},
+      {"name": "FastScan1b-p16 (0R)", "family": "FastScan1b-0R", "nprobe": 16, "rerank": 0, "recall10": 0.49860, "qps_med": 7924.57, "qps_max": 8473.81, "lat_ms_med": 0.1262, "index_mb": 31.258, "total_mb": 31.258, "bytes_per_vec_idx": 32.78, "build_sec": 14.119},
+      {"name": "FastScan1b-p32 (0R)", "family": "FastScan1b-0R", "nprobe": 32, "rerank": 0, "recall10": 0.49650, "qps_med": 4189.13, "qps_max": 4316.64, "lat_ms_med": 0.2387, "index_mb": 31.258, "total_mb": 31.258, "bytes_per_vec_idx": 32.78, "build_sec": 14.119},
+      {"name": "FastScan1b-p48 (0R)", "family": "FastScan1b-0R", "nprobe": 48, "rerank": 0, "recall10": 0.49590, "qps_med": 3026.80, "qps_max": 3095.27, "lat_ms_med": 0.3304, "index_mb": 31.258, "total_mb": 31.258, "bytes_per_vec_idx": 32.78, "build_sec": 14.119},
+      {"name": "FastScan1b-p64 (0R)", "family": "FastScan1b-0R", "nprobe": 64, "rerank": 0, "recall10": 0.49560, "qps_med": 2343.05, "qps_max": 2411.45, "lat_ms_med": 0.4268, "index_mb": 31.258, "total_mb": 31.258, "bytes_per_vec_idx": 32.78, "build_sec": 14.119},
+      {"name": "FastScan1b-p96 (0R)", "family": "FastScan1b-0R", "nprobe": 96, "rerank": 0, "recall10": 0.49480, "qps_med": 1578.30, "qps_max": 1640.33, "lat_ms_med": 0.6336, "index_mb": 31.258, "total_mb": 31.258, "bytes_per_vec_idx": 32.78, "build_sec": 14.119},
+      {"name": "FastScan1b-p8 (R250)", "family": "FastScan1b+R", "nprobe": 8, "rerank": 250, "recall10": 0.87750, "qps_med": 5780.26, "qps_max": 6173.32, "lat_ms_med": 0.1730, "index_mb": 31.258, "total_mb": 519.539, "bytes_per_vec_idx": 32.78, "build_sec": 14.119},
+      {"name": "FastScan1b-p16 (R250)", "family": "FastScan1b+R", "nprobe": 16, "rerank": 250, "recall10": 0.95460, "qps_med": 4397.67, "qps_max": 4630.78, "lat_ms_med": 0.2274, "index_mb": 31.258, "total_mb": 519.539, "bytes_per_vec_idx": 32.78, "build_sec": 14.119},
+      {"name": "FastScan1b-p32 (R250)", "family": "FastScan1b+R", "nprobe": 32, "rerank": 250, "recall10": 0.98410, "qps_med": 2992.35, "qps_max": 3177.39, "lat_ms_med": 0.3342, "index_mb": 31.258, "total_mb": 519.539, "bytes_per_vec_idx": 32.78, "build_sec": 14.119},
+      {"name": "FastScan1b-p48 (R250)", "family": "FastScan1b+R", "nprobe": 48, "rerank": 250, "recall10": 0.98960, "qps_med": 2150.18, "qps_max": 2369.29, "lat_ms_med": 0.4651, "index_mb": 31.258, "total_mb": 519.539, "bytes_per_vec_idx": 32.78, "build_sec": 14.119},
+      {"name": "FastScan1b-p64 (R250)", "family": "FastScan1b+R", "nprobe": 64, "rerank": 250, "recall10": 0.99080, "qps_med": 1772.12, "qps_max": 1859.25, "lat_ms_med": 0.5643, "index_mb": 31.258, "total_mb": 519.539, "bytes_per_vec_idx": 32.78, "build_sec": 14.119},
+      {"name": "FastScan1b-p96 (R250)", "family": "FastScan1b+R", "nprobe": 96, "rerank": 250, "recall10": 0.99060, "qps_med": 1242.36, "qps_max": 1409.01, "lat_ms_med": 0.8049, "index_mb": 31.258, "total_mb": 519.539, "bytes_per_vec_idx": 32.78, "build_sec": 14.119},
+      {"name": "RaBitQ4b-p8 (0R)", "family": "RaBitQ4b-0R", "nprobe": 8, "rerank": 0, "recall10": 0.83620, "qps_med": 9156.12, "qps_max": 9445.89, "lat_ms_med": 0.1092, "index_mb": 84.507, "total_mb": 84.507, "bytes_per_vec_idx": 88.61, "build_sec": 14.684},
+      {"name": "RaBitQ4b-p16 (0R)", "family": "RaBitQ4b-0R", "nprobe": 16, "rerank": 0, "recall10": 0.89260, "qps_med": 5378.59, "qps_max": 5710.18, "lat_ms_med": 0.1859, "index_mb": 84.507, "total_mb": 84.507, "bytes_per_vec_idx": 88.61, "build_sec": 14.684},
+      {"name": "RaBitQ4b-p32 (0R)", "family": "RaBitQ4b-0R", "nprobe": 32, "rerank": 0, "recall10": 0.91200, "qps_med": 3235.84, "qps_max": 3505.22, "lat_ms_med": 0.3090, "index_mb": 84.507, "total_mb": 84.507, "bytes_per_vec_idx": 88.61, "build_sec": 14.684},
+      {"name": "RaBitQ4b-p48 (0R)", "family": "RaBitQ4b-0R", "nprobe": 48, "rerank": 0, "recall10": 0.91600, "qps_med": 2490.28, "qps_max": 2519.48, "lat_ms_med": 0.4016, "index_mb": 84.507, "total_mb": 84.507, "bytes_per_vec_idx": 88.61, "build_sec": 14.684},
+      {"name": "RaBitQ4b-p64 (0R)", "family": "RaBitQ4b-0R", "nprobe": 64, "rerank": 0, "recall10": 0.91680, "qps_med": 1966.35, "qps_max": 1988.31, "lat_ms_med": 0.5086, "index_mb": 84.507, "total_mb": 84.507, "bytes_per_vec_idx": 88.61, "build_sec": 14.684},
+      {"name": "RaBitQ4b-p96 (0R)", "family": "RaBitQ4b-0R", "nprobe": 96, "rerank": 0, "recall10": 0.91710, "qps_med": 1383.36, "qps_max": 1415.88, "lat_ms_med": 0.7229, "index_mb": 84.507, "total_mb": 84.507, "bytes_per_vec_idx": 88.61, "build_sec": 14.684}
+    ]
+  },
+  "rag_768d_200k": {
+    "description": "Structured Unit-Sphere 768D RAG Embeddings (200K x 768D = 585.9 MiB raw float32)",
+    "provenance": "Synthetic 128-topic + 32D semantic subspace + Gaussian residual (exact ground truth)",
+    "n": 200000, "d": 768, "nq": 200, "raw_float32_mb": 585.94,
+    "results": [
+      {"name": "Exact-Float32-AVX2", "family": "Exact", "nprobe": 0, "rerank": 0, "recall10": 1.00000, "qps_med": 19.90, "qps_max": 19.93, "lat_ms_med": 50.2449, "index_mb": 585.938, "total_mb": 585.938, "bytes_per_vec_idx": 3072.00, "build_sec": 0.000},
+      {"name": "Naive-Binary-Popcnt", "family": "NaiveBin", "nprobe": 0, "rerank": 0, "recall10": 0.64650, "qps_med": 423.81, "qps_max": 428.02, "lat_ms_med": 2.3596, "index_mb": 18.313, "total_mb": 18.313, "bytes_per_vec_idx": 96.02, "build_sec": 0.891},
+      {"name": "SQ8-AVX2", "family": "SQ8", "nprobe": 0, "rerank": 0, "recall10": 0.99200, "qps_med": 37.21, "qps_max": 37.62, "lat_ms_med": 26.8717, "index_mb": 146.490, "total_mb": 146.490, "bytes_per_vec_idx": 768.03, "build_sec": 0.348},
+      {"name": "FastScan1b-p8 (0R)", "family": "FastScan1b-0R", "nprobe": 8, "rerank": 0, "recall10": 0.82150, "qps_med": 7060.95, "qps_max": 7749.20, "lat_ms_med": 0.1416, "index_mb": 23.284, "total_mb": 23.284, "bytes_per_vec_idx": 122.08, "build_sec": 12.724},
+      {"name": "FastScan1b-p16 (0R)", "family": "FastScan1b-0R", "nprobe": 16, "rerank": 0, "recall10": 0.82150, "qps_med": 3866.48, "qps_max": 4196.24, "lat_ms_med": 0.2586, "index_mb": 23.284, "total_mb": 23.284, "bytes_per_vec_idx": 122.08, "build_sec": 12.724},
+      {"name": "FastScan1b-p24 (0R)", "family": "FastScan1b-0R", "nprobe": 24, "rerank": 0, "recall10": 0.82150, "qps_med": 2656.60, "qps_max": 2685.64, "lat_ms_med": 0.3764, "index_mb": 23.284, "total_mb": 23.284, "bytes_per_vec_idx": 122.08, "build_sec": 12.724},
+      {"name": "FastScan1b-p32 (0R)", "family": "FastScan1b-0R", "nprobe": 32, "rerank": 0, "recall10": 0.82150, "qps_med": 1739.29, "qps_max": 1893.92, "lat_ms_med": 0.5749, "index_mb": 23.284, "total_mb": 23.284, "bytes_per_vec_idx": 122.08, "build_sec": 12.724},
+      {"name": "FastScan1b-p8 (R150)", "family": "FastScan1b+R", "nprobe": 8, "rerank": 150, "recall10": 1.00000, "qps_med": 4768.41, "qps_max": 4843.21, "lat_ms_med": 0.2097, "index_mb": 23.284, "total_mb": 609.222, "bytes_per_vec_idx": 122.08, "build_sec": 12.724},
+      {"name": "FastScan1b-p16 (R150)", "family": "FastScan1b+R", "nprobe": 16, "rerank": 150, "recall10": 1.00000, "qps_med": 2951.11, "qps_max": 3109.94, "lat_ms_med": 0.3389, "index_mb": 23.284, "total_mb": 609.222, "bytes_per_vec_idx": 122.08, "build_sec": 12.724},
+      {"name": "FastScan1b-p24 (R150)", "family": "FastScan1b+R", "nprobe": 24, "rerank": 150, "recall10": 1.00000, "qps_med": 1794.80, "qps_max": 1925.49, "lat_ms_med": 0.5572, "index_mb": 23.284, "total_mb": 609.222, "bytes_per_vec_idx": 122.08, "build_sec": 12.724},
+      {"name": "FastScan1b-p32 (R150)", "family": "FastScan1b+R", "nprobe": 32, "rerank": 150, "recall10": 1.00000, "qps_med": 1699.57, "qps_max": 1727.87, "lat_ms_med": 0.5884, "index_mb": 23.284, "total_mb": 609.222, "bytes_per_vec_idx": 122.08, "build_sec": 12.724},
+      {"name": "RaBitQ4b-p8 (0R)", "family": "RaBitQ4b-0R", "nprobe": 8, "rerank": 0, "recall10": 0.96650, "qps_med": 11112.47, "qps_max": 11526.12, "lat_ms_med": 0.0900, "index_mb": 79.199, "total_mb": 79.199, "bytes_per_vec_idx": 415.23, "build_sec": 13.239},
+      {"name": "RaBitQ4b-p16 (0R)", "family": "RaBitQ4b-0R", "nprobe": 16, "rerank": 0, "recall10": 0.96650, "qps_med": 5659.41, "qps_max": 6293.98, "lat_ms_med": 0.1767, "index_mb": 79.199, "total_mb": 79.199, "bytes_per_vec_idx": 415.23, "build_sec": 13.239},
+      {"name": "RaBitQ4b-p24 (0R)", "family": "RaBitQ4b-0R", "nprobe": 24, "rerank": 0, "recall10": 0.96650, "qps_med": 3589.18, "qps_max": 3919.27, "lat_ms_med": 0.2786, "index_mb": 79.199, "total_mb": 79.199, "bytes_per_vec_idx": 415.23, "build_sec": 13.239},
+      {"name": "RaBitQ4b-p32 (0R)", "family": "RaBitQ4b-0R", "nprobe": 32, "rerank": 0, "recall10": 0.96650, "qps_med": 2876.28, "qps_max": 2915.01, "lat_ms_med": 0.3477, "index_mb": 79.199, "total_mb": 79.199, "bytes_per_vec_idx": 415.23, "build_sec": 13.239}
+    ]
+  }
+}

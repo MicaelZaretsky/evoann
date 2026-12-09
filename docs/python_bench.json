@@ -1,0 +1,78 @@
+{
+  "dataset": "Fashion-MNIST 784D (60,000 x 784D, Official ANN-Benchmarks)",
+  "raw_float32_mb": 179.44,
+  "results": [
+    {
+      "name": "SciPy cdist (sqeuclidean)",
+      "nq": 100,
+      "recall10": 1.0,
+      "qps_med": 6.25,
+      "lat_ms_med": 159.8961,
+      "index_mb": 179.44,
+      "total_mb": 179.44
+    },
+    {
+      "name": "NumPy exact (single-query)",
+      "nq": 100,
+      "recall10": 1.0,
+      "qps_med": 108.87,
+      "lat_ms_med": 9.1855,
+      "index_mb": 179.44,
+      "total_mb": 179.44
+    },
+    {
+      "name": "NumPy exact (batched BLAS)",
+      "nq": 100,
+      "recall10": 1.0,
+      "qps_med": 638.18,
+      "lat_ms_med": 1.567,
+      "index_mb": 179.44,
+      "total_mb": 179.44
+    },
+    {
+      "name": "EvoANN Exact-AVX2",
+      "nq": 100,
+      "recall10": 1.0,
+      "qps_med": 65.45,
+      "lat_ms_med": 15.2782,
+      "index_mb": 179.44,
+      "total_mb": 179.44
+    },
+    {
+      "name": "EvoANN FastScan1b p8 (R200)",
+      "nq": 1000,
+      "recall10": 0.9966,
+      "qps_med": 4506.07,
+      "lat_ms_med": 0.2219,
+      "index_mb": 7.9,
+      "total_mb": 187.34
+    },
+    {
+      "name": "EvoANN RaBitQ4b p4 (0-rerank)",
+      "nq": 1000,
+      "recall10": 0.9522,
+      "qps_med": 21253.35,
+      "lat_ms_med": 0.0471,
+      "index_mb": 25.94,
+      "total_mb": 25.94
+    },
+    {
+      "name": "EvoANN RaBitQ4b p8 (0-rerank)",
+      "nq": 1000,
+      "recall10": 0.9702,
+      "qps_med": 14384.37,
+      "lat_ms_med": 0.0695,
+      "index_mb": 25.94,
+      "total_mb": 25.94
+    },
+    {
+      "name": "EvoANN FastScan1b p8 (0-rerank)",
+      "nq": 1000,
+      "recall10": 0.8486,
+      "qps_med": 8844.7,
+      "lat_ms_med": 0.1131,
+      "index_mb": 7.9,
+      "total_mb": 7.9
+    }
+  ]
+}

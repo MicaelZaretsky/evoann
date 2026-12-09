@@ -1,0 +1,16 @@
+build/
+data/
+*.exe
+*.dll
+*.so
+*.dylib
+*.o
+*.obj
+*.hdf5
+*.evovec
+*.part
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+dist/

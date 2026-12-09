@@ -1,0 +1,183 @@
+{
+  "start_balance": 0.16238468,
+  "best": {
+    "gen": 1,
+    "tag": "agy_champion",
+    "model": "antigravity-subagent",
+    "meta": {
+      "protocol": "local-subagent"
+    },
+    "path": "C:\\Users\\Mikhail\\evoann\\evo\\candidates\\agy_champion.c",
+    "metrics": {
+      "valid": 1,
+      "fitness": 16416.5,
+      "qps_p4": 20957.51,
+      "r_p4": 0.9526,
+      "qps_p8": 12701.12,
+      "r_p8": 0.971,
+      "qps_hold_p8": 16440.66,
+      "r_hold_p8": 0.9718,
+      "index_mb": 25.945,
+      "build_sec": 3.045,
+      "ok": true,
+      "stage": "passed"
+    }
+  },
+  "history": [
+    {
+      "gen": 0,
+      "tag": "gen0_seed",
+      "model": "seed",
+      "path": "C:\\Users\\Mikhail\\evoann\\evo\\candidates\\gen0_seed.c",
+      "metrics": {
+        "valid": 1,
+        "fitness": 5957.11,
+        "qps_p4": 6735.25,
+        "r_p4": 0.9526,
+        "qps_p8": 5320.45,
+        "r_p8": 0.971,
+        "qps_hold_p8": 4730.35,
+        "r_hold_p8": 0.9718,
+        "index_mb": 25.981,
+        "build_sec": 5.25,
+        "ok": true,
+        "stage": "passed"
+      }
+    },
+    {
+      "gen": 1,
+      "tag": "sgen1_gpt62_online_bound",
+      "model": "gpt-6.2-sol",
+      "meta": {
+        "protocol": "cached",
+        "sec": 0.0
+      },
+      "path": "C:\\Users\\Mikhail\\evoann\\evo\\candidates\\sgen1_gpt62_online_bound.c",
+      "metrics": {
+        "valid": 1,
+        "fitness": 10454.02,
+        "qps_p4": 12552.75,
+        "r_p4": 0.9526,
+        "qps_p8": 8736.88,
+        "r_p8": 0.971,
+        "qps_hold_p8": 7451.99,
+        "r_hold_p8": 0.9718,
+        "index_mb": 25.836,
+        "build_sec": 5.485,
+        "ok": true,
+        "stage": "passed"
+      }
+    },
+    {
+      "gen": 1,
+      "tag": "sgen1_deepseek4_avx2_lut",
+      "model": "deepseek-v4-pro",
+      "meta": {
+        "protocol": "cached",
+        "sec": 0.0
+      },
+      "path": "C:\\Users\\Mikhail\\evoann\\evo\\candidates\\sgen1_deepseek4_avx2_lut.c",
+      "metrics": {
+        "ok": false,
+        "stage": "compile_verify",
+        "error": "nused variable 'lsb_stride' [-Wunused-variable]\n  556 |     const size_t lsb_stride = (size_t)n_octets * 3u;\n      |                  ^~~~~~~~~~\nC:\\Users\\Mikhail\\evoann\\evo\\candidates\\sgen1_deepseek4_avx2_lut.c: At top level:\nC:\\Users\\Mikhail\\evoann\\evo\\candidates\\sgen1_deepseek4_avx2_lut.c:113:14: warning: 'cosine_dist_from_raw' defined but not used [-Wunused-function]\n  113 | static float cosine_dist_from_raw(const float *raw_x, const float *q_norm, uint32_t d) {\n      |              ^~~~~~~~~~~~~~~~~~~~\nC:\\Users\\Mikhail\\evoann\\evo\\candidates\\sgen1_deepseek4_avx2_lut.c:99:13: warning: 'fill_tail_inf' defined but not used [-Wunused-function]\n   99 | static void fill_tail_inf(EaNeighbor *out, uint32_t eff_k, uint32_t k) {\n      |             ^~~~~~~~~~~~~\nC:\\Users\\Mikhail\\evoann\\evo\\candidates\\sgen1_deepseek4_avx2_lut.c:92:12: warning: 'cmp_cand_cid' defined but not used [-Wunused-function]\n   92 | static int cmp_cand_cid(const void *a, const void *b) {\n      |            ^~~~~~~~~~~~\n",
+        "fitness": 0.0
+      }
+    },
+    {
+      "gen": 1,
+      "tag": "sgen1_gemini4_fused_cascade",
+      "model": "gemini-4-neon",
+      "meta": {
+        "protocol": "cached",
+        "sec": 0.0
+      },
+      "path": "C:\\Users\\Mikhail\\evoann\\evo\\candidates\\sgen1_gemini4_fused_cascade.c",
+      "metrics": {
+        "valid": 1,
+        "fitness": 11434.55,
+        "qps_p4": 13369.34,
+        "r_p4": 0.9526,
+        "qps_p8": 9851.54,
+        "r_p8": 0.971,
+        "qps_hold_p8": 10698.12,
+        "r_hold_p8": 0.9718,
+        "index_mb": 25.833,
+        "build_sec": 5.375,
+        "ok": true,
+        "stage": "passed"
+      }
+    },
+    {
+      "gen": 1,
+      "tag": "sgen1_claude55_dualblock_simd",
+      "model": "claude-sonnet-5-5",
+      "meta": {
+        "error": "The read operation timed out",
+        "sec": 0.0
+      },
+      "path": "",
+      "metrics": {
+        "ok": false,
+        "stage": "extract_code",
+        "error": "The read operation timed out",
+        "fitness": 0.0
+      }
+    },
+    {
+      "gen": 1,
+      "tag": "agy_champion",
+      "model": "antigravity-subagent",
+      "meta": {
+        "protocol": "local-subagent"
+      },
+      "path": "C:\\Users\\Mikhail\\evoann\\evo\\candidates\\agy_champion.c",
+      "metrics": {
+        "valid": 1,
+        "fitness": 16416.5,
+        "qps_p4": 20957.51,
+        "r_p4": 0.9526,
+        "qps_p8": 12701.12,
+        "r_p8": 0.971,
+        "qps_hold_p8": 16440.66,
+        "r_hold_p8": 0.9718,
+        "index_mb": 25.945,
+        "build_sec": 3.045,
+        "ok": true,
+        "stage": "passed"
+      }
+    },
+    {
+      "gen": 2,
+      "tag": "sgen2_gpt62astra_grandmaster",
+      "model": "gpt-6.2-astra",
+      "meta": {
+        "protocol": "openai-sse",
+        "sec": 59.7
+      },
+      "path": "C:\\Users\\Mikhail\\evoann\\evo\\candidates\\sgen2_gpt62astra_grandmaster.c",
+      "metrics": {
+        "ok": false,
+        "stage": "verify_oracle",
+        "error": "=== EvoANN Mathematical & Edge-Case Verification Oracle ===\n[PASS] FWHT strict orthogonality across D={17..1536} (max norm err=1.70e-07, dot err=5.65e-08)\n[PASS] FastScan1b unbiased on 768D (rel_bias=0.0027, rel_MAE=0.0219)\n[FAIL] RaBitQ4b high-precision unbiased on 768D (rel_bias=0.00765, rel_MAE=0.00831)\n[PASS] Corner cases: zeros + duplicates + partial block (n=19<32) + odd D=73 + k=30>n\n[PASS] Singleton n=1 + COSINE self-match + k>n tail sentinel\n[FAIL] 384D Recall@10: NaiveBin=0.601 SQ8=0.997 RaBitQ1+R=1.000 FastScan1b(0R)=0.837 FastScan1b(R150)=1.000 RaBitQ4b(0R)=0.951\n[FAIL] COSINE metric RaBitQ4b (0-rerank) Recall@10=0.959\nSUMMARY: 4 passed, 3 failed\n\n",
+        "fitness": 0.0
+      }
+    },
+    {
+      "gen": 2,
+      "tag": "sgen2_opus55_grandmaster",
+      "model": "claude-opus-5-5",
+      "meta": {
+        "error": "HTTP 400: {\"error\":{\"message\":\"Your TeamoRouter wallet balance is insufficient. Recharge at https://teamorouter.com/dashboard?buy=1 to continue.\",\"type\":\"insufficient_balance\",\"code\":\"enterprise_insufficient_balance\",\"details\":{\"source\":\"enterprise_wallet\",\"reason\":\"insufficient_funds\",\"http_status\":400,\"paywall\":true,\"paywall_site\":\"teamorouter\",\"recharge_url\":\"https://teamorouter.com/dashboard?buy=1\"}},\"trace_id\":\"c4126aa3-e9f0-4728-84fc-5cf0e161c113\"}",
+        "sec": 0.0
+      },
+      "path": "",
+      "metrics": {
+        "ok": false,
+        "stage": "extract_code",
+        "error": "HTTP 400: {\"error\":{\"message\":\"Your TeamoRouter wallet balance is insufficient. Recharge at https://teamorouter.com/dashboard?buy=1 to continue.\",\"type\":\"insufficient_balance\",\"code\":\"enterprise_insufficient_balance\",\"details\":{\"source\":\"enterprise_wallet\",\"reason\":\"insufficient_funds\",\"http_status\":400,\"paywall\":true,\"paywall_site\":\"teamorouter\",\"recharge_url\":\"https://teamorouter.com/dashboard?buy=1\"}},\"trace_id\":\"c4126aa3-e9f0-4728-84fc-5cf0e161c113\"}",
+        "fitness": 0.0
+      }
+    }
+  ]
+}

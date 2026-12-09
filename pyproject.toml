@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evoann"
+version = "1.0.0"
+description = "Ultra-compact AVX2 RaBitQ (1-bit FastScan & 4-bit Extended) vector search engine for local AI & RAG"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.21"]
+
+[tool.setuptools.packages.find]
+where = ["python"]
+
+[tool.setuptools.package-data]
+evoann = ["evoann.dll", "libevoann.so", "libevoann.dylib"]
